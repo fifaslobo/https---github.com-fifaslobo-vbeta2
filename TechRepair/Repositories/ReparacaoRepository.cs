@@ -9,6 +9,7 @@ namespace TechRepair.Repositories;
 /// <summary>Implementacao das operacoes de acesso a dados da entidade Reparacao.</summary>
 public sealed class ReparacaoRepository : RepositorioBase, IReparacaoRepository
 {
+    // Junta os intervenientes e agrega custos/quantidades para evitar consultas adicionais por ordem.
     private const string SelectBase = @"
         SELECT r.IdReparacao, r.IdEquipamento, r.IdTecnico, r.DataEntrada, r.DataConclusao,
                r.DescricaoAvaria, r.Diagnostico, r.Estado, r.Observacoes,
@@ -28,8 +29,10 @@ public sealed class ReparacaoRepository : RepositorioBase, IReparacaoRepository
 
     public ReparacaoRepository(DatabaseContext contexto) : base(contexto) { }
 
+    /// <summary>Constrói uma listagem combinando apenas os critérios de filtro definidos.</summary>
     public List<Reparacao> Listar(FiltroReparacao? filtro = null)
     {
+        // Mantém condições e valores em coleções separadas para executar a consulta com parâmetros.
         var condicoes = new List<string>();
         var parametros = new List<(string, object?)>();
 
@@ -45,6 +48,7 @@ public sealed class ReparacaoRepository : RepositorioBase, IReparacaoRepository
                 Match numero = Regex.Match(texto, @"^rep[-_ ]?(\d+)$", RegexOptions.IgnoreCase);
                 if (numero.Success)
                 {
+                    // Reconhece o número oficial REP-... como identificador, sem limitar os outros campos pesquisáveis.
                     condicoes[^1] = "(c.Nome LIKE @texto OR e.Marca LIKE @texto OR e.Modelo LIKE @texto" +
                                     " OR e.NumeroSerie LIKE @texto OR r.DescricaoAvaria LIKE @texto" +
                                     " OR r.Diagnostico LIKE @texto OR r.IdReparacao = @numeroReparacao)";
@@ -97,20 +101,24 @@ public sealed class ReparacaoRepository : RepositorioBase, IReparacaoRepository
             sql += " WHERE " + string.Join(" AND ", condicoes);
         }
 
+        // Agrupa as intervenções para que os totais agregados correspondam a uma linha por reparação.
         sql += " GROUP BY r.IdReparacao ORDER BY r.DataEntrada DESC, r.IdReparacao DESC";
 
         return Consultar(sql, Mapear, parametros.ToArray());
     }
 
+    /// <summary>Obtém uma reparação com os dados relacionados e os totais calculados.</summary>
     public Reparacao? ObterPorId(int idReparacao)
     {
         string sql = SelectBase + " WHERE r.IdReparacao = @id GROUP BY r.IdReparacao";
         return ConsultarUm(sql, Mapear, ("@id", idReparacao));
     }
 
+    /// <summary>Devolve o histórico de reparações de um equipamento usando o filtro comum.</summary>
     public List<Reparacao> ListarPorEquipamento(int idEquipamento)
         => Listar(new FiltroReparacao { EquipamentoId = idEquipamento });
 
+    /// <summary>Insere uma ordem e devolve o identificador gerado pelo SQLite.</summary>
     public int Inserir(Reparacao reparacao)
     {
         const string sql = @"
@@ -136,6 +144,7 @@ public sealed class ReparacaoRepository : RepositorioBase, IReparacaoRepository
         return Convert.ToInt32(resultado ?? 0);
     }
 
+    /// <summary>Atualiza os campos persistidos da ordem.</summary>
     public void Atualizar(Reparacao reparacao)
     {
         const string sql = @"
@@ -158,6 +167,7 @@ public sealed class ReparacaoRepository : RepositorioBase, IReparacaoRepository
             ("@id", reparacao.IdReparacao));
     }
 
+    /// <summary>Atualiza apenas o estado e a data de conclusão da ordem.</summary>
     public void AtualizarEstado(int idReparacao, EstadoReparacao estado, DateTime? dataConclusao)
     {
         const string sql = @"
@@ -172,16 +182,19 @@ public sealed class ReparacaoRepository : RepositorioBase, IReparacaoRepository
             ("@id", idReparacao));
     }
 
+    /// <summary>Define ou remove a chave do técnico responsável.</summary>
     public void AtribuirTecnico(int idReparacao, int? idTecnico)
     {
         const string sql = "UPDATE Reparacoes SET IdTecnico = @idTecnico WHERE IdReparacao = @id";
         Executar(sql, ("@idTecnico", idTecnico), ("@id", idReparacao));
     }
 
+    /// <summary>Elimina a ordem e as intervenções na mesma transação.</summary>
     public void Eliminar(int idReparacao)
     {
         EmTransacao((ligacao, transacao) =>
         {
+            // Remove primeiro os registos dependentes antes de apagar a ordem.
             using (SqliteCommand comandoIntervencoes = CriarComando(ligacao, transacao,
                        "DELETE FROM Intervencoes WHERE IdReparacao = @id", ("@id", idReparacao)))
             {
@@ -196,6 +209,7 @@ public sealed class ReparacaoRepository : RepositorioBase, IReparacaoRepository
         });
     }
 
+    /// <summary>Mapeia as colunas, incluindo agregados e dados dos registos relacionados.</summary>
     private static Reparacao Mapear(SqliteDataReader leitor) => new()
     {
         IdReparacao = leitor.GetInt32(0),

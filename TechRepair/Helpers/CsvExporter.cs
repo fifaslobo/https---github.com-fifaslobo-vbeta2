@@ -17,6 +17,7 @@ public static class CsvExporter
     public static void Exportar(string caminhoFicheiro, IReadOnlyList<string> cabecalhos,
         IEnumerable<string[]> linhas)
     {
+        // Protege cada campo e agrega o conteúdo antes de o escrever com a codificação definida.
         var construtor = new StringBuilder();
         construtor.AppendLine(string.Join(';', cabecalhos.Select(Proteger)));
 
@@ -34,6 +35,7 @@ public static class CsvExporter
     private static string Proteger(string? valor)
     {
         string texto = valor ?? string.Empty;
+        // Aspas CSV são necessárias quando o campo contém separadores, aspas ou quebras de linha.
         if (texto.Contains(';') || texto.Contains('"') || texto.Contains('\n') || texto.Contains('\r'))
         {
             return '"' + texto.Replace("\"", "\"\"") + '"';

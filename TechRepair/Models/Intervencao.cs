@@ -8,6 +8,7 @@ public class Intervencao
     public DateTime DataIntervencao { get; set; }
     public string DescricaoTrabalho { get; set; } = string.Empty;
     public string? PecasUtilizadas { get; set; }
+    // O tempo é registado em horas; os custos monetários usam decimal.
     public double TempoTrabalhoHoras { get; set; }
     public decimal CustoPecas { get; set; }
     public decimal CustoMaoObra { get; set; }

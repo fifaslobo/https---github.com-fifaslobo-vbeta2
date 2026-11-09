@@ -20,6 +20,7 @@ public sealed class FormularioIntervencao : FormularioBase
     private readonly TextBox _txtObservacoes = ConstrutorUi.CampoTextoMultilinha(2, 380);
     private readonly Label _rotuloTotal = new();
 
+    /// <summary>Prepara o registo de uma intervenção nova ou o carregamento de uma intervenção existente.</summary>
     public FormularioIntervencao(ContextoAplicacao contexto, int idReparacao, Intervencao? intervencao)
         : base(intervencao is null ? "Nova intervenção" : "Alterar intervenção",
             intervencao is null ? "Registe o trabalho realizado na reparação" : "Altere os dados da intervenção",
@@ -36,6 +37,7 @@ public sealed class FormularioIntervencao : FormularioBase
         ConstruirRodape();
     }
 
+    /// <summary>Constrói os campos de trabalho e custos, carrega os valores atuais e atualiza o total inicial.</summary>
     private void ConstruirCorpo()
     {
         var cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(18, 16, 18, 14) };
@@ -56,6 +58,7 @@ public sealed class FormularioIntervencao : FormularioBase
         ConfigurarNumero(_numPecas, decimalPlaces: 2, maximo: 1_000_000m, sufixo: " €");
         ConfigurarNumero(_numMaoObra, decimalPlaces: 2, maximo: 1_000_000m, sufixo: " €");
 
+        // Recalcula o valor apresentado sempre que um custo ou a duração é alterado.
         _numHoras.ValueChanged += (_, _) => AtualizarTotal();
         _numPecas.ValueChanged += (_, _) => AtualizarTotal();
         _numMaoObra.ValueChanged += (_, _) => AtualizarTotal();
@@ -90,6 +93,7 @@ public sealed class FormularioIntervencao : FormularioBase
         AtualizarTotal();
     }
 
+    /// <summary>Configura limites, precisão e apresentação de um campo numérico de custo ou duração.</summary>
     private static void ConfigurarNumero(NumericUpDown numero, int decimalPlaces, decimal maximo, string sufixo)
     {
         numero.DecimalPlaces = decimalPlaces;
@@ -101,18 +105,22 @@ public sealed class FormularioIntervencao : FormularioBase
         numero.Margin = new Padding(0, 6, 0, 6);
     }
 
+    /// <summary>Arredonda um valor decimal para a precisão aceite pelos controlos numéricos.</summary>
     private static decimal DecimalParaNumeric(decimal valor)
         => decimal.Round(valor, 2, MidpointRounding.AwayFromZero);
 
+    /// <summary>Converte a duração em horas para decimal e arredonda-a à precisão do controlo.</summary>
     private static decimal DecimalParaNumeric(double valor)
         => decimal.Round((decimal)valor, 2, MidpointRounding.AwayFromZero);
 
+    /// <summary>Calcula e apresenta a soma dos custos de peças e mão de obra.</summary>
     private void AtualizarTotal()
     {
         decimal total = _numPecas.Value + _numMaoObra.Value;
         _rotuloTotal.Text = Formatacao.Dinheiro(total);
     }
 
+    /// <summary>Dispõe o rótulo e o controlo; preserva o dimensionamento próprio dos campos numéricos.</summary>
     private static void AdicionarLinha(TableLayoutPanel tabela, int linha, Label rotulo, Control controlo)
     {
         rotulo.Dock = DockStyle.Fill;
@@ -127,8 +135,10 @@ public sealed class FormularioIntervencao : FormularioBase
         tabela.Controls.Add(controlo, 1, linha);
     }
 
+    /// <summary>Associa os comandos de guardar e cancelar aos botões do rodapé.</summary>
     private void ConstruirRodape()
     {
+        // Os eventos dos botões encaminham para guardar a intervenção ou cancelar a edição.
         BotaoTema btnGuardar = BotaoRodape("Guardar", IconeTipo.Guardar);
         btnGuardar.Click += (_, _) => Guardar();
         Rodape.Controls.Add(btnGuardar);
@@ -138,6 +148,7 @@ public sealed class FormularioIntervencao : FormularioBase
         Rodape.Controls.Add(btnCancelar);
     }
 
+    /// <summary>Reúne os dados da intervenção e delega a validação e gravação no serviço.</summary>
     private void Guardar()
     {
         var intervencao = new Intervencao
@@ -155,6 +166,7 @@ public sealed class FormularioIntervencao : FormularioBase
 
         ResultadoOperacao resultado = _servico.Guardar(intervencao);
 
+        // Conserva o formulário aberto quando os dados não passam a validação do serviço.
         if (!resultado.Sucesso)
         {
             MostrarErro(resultado.Mensagem);

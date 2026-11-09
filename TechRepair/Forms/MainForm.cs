@@ -23,6 +23,7 @@ public sealed class MainForm : Form
     private readonly System.Windows.Forms.Timer _temporizador = new() { Interval = 30000 };
     private string _paginaAtual = string.Empty;
 
+    /// <summary>Inicializa a janela, regista as páginas, ativa o relógio e apresenta o painel inicial.</summary>
     public MainForm(ContextoAplicacao contexto)
     {
         _contexto = contexto;
@@ -39,12 +40,14 @@ public sealed class MainForm : Form
             ResumeLayout(true);
         }
 
+        // O temporizador mantém a hora do cabeçalho atualizada durante a utilização da janela.
         _temporizador.Tick += (_, _) => AtualizarRelogio();
         _temporizador.Start();
 
         Navegar("Painel");
     }
 
+    /// <summary>Define as dimensões, o posicionamento e as opções gerais da janela principal.</summary>
     private void ConfigurarJanela()
     {
         Text = "TechRepair - Sistema de Gestão de Reparações de Equipamentos Informáticos";
@@ -57,6 +60,7 @@ public sealed class MainForm : Form
         KeyPreview = true;
     }
 
+    /// <summary>Constrói o menu lateral, o cabeçalho, o relógio e a área onde as páginas são apresentadas.</summary>
     private void ConstruirInterface()
     {
         // ---- Painel lateral ----
@@ -105,6 +109,7 @@ public sealed class MainForm : Form
             Dock = DockStyle.Fill,
             Margin = new Padding(0)
         };
+        // Os cliques no menu alteram a página visível através do método central de navegação.
         _botaoInicio.Click += (_, _) => Navegar("Painel");
         barraLateral.Controls.Add(marca, 0, 0);
         barraLateral.Controls.Add(_botaoInicio, 0, 1);
@@ -172,6 +177,7 @@ public sealed class MainForm : Form
         _rotuloRelogio.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         barraSuperior.Controls.Add(_rotuloRelogio);
         _rotuloRelogio.Location = new Point(1100, 26);
+        // Reposiciona o relógio junto à margem direita sempre que a barra muda de dimensão.
         barraSuperior.Resize += (_, _) =>
             _rotuloRelogio.Location = new Point(barraSuperior.Width - _rotuloRelogio.Width - 24, 26);
 
@@ -194,6 +200,7 @@ public sealed class MainForm : Form
         AtualizarRelogio();
     }
 
+    /// <summary>Cria e regista as páginas disponíveis na navegação principal.</summary>
     private void RegistarPaginas()
     {
         RegistarPagina("Painel", "Painel", "Visão geral da atividade da assistência técnica",
@@ -212,6 +219,7 @@ public sealed class MainForm : Form
             IconeTipo.Info, new PaginaBaseDados());
     }
 
+    /// <summary>Associa a página ao contexto e cria o botão de navegação, exceto para o painel inicial.</summary>
     private void RegistarPagina(string chave, string titulo, string subtitulo, IconeTipo icone, PaginaBase pagina)
     {
         pagina.Contexto = _contexto;
@@ -237,8 +245,10 @@ public sealed class MainForm : Form
     }
 
     /// <summary>Muda a pagina apresentada e atualiza o cabecalho.</summary>
+    /// <summary>Apresenta a página indicada, atualiza a seleção do menu e recarrega os respetivos dados.</summary>
     public void Navegar(string chave)
     {
+        // Ignora chaves que não correspondam a uma página registada.
         if (!_paginas.TryGetValue(chave, out PaginaBase? pagina)) return;
 
         _paginaAtual = chave;
@@ -261,6 +271,7 @@ public sealed class MainForm : Form
     }
 
     /// <summary>Recarrega a pagina atualmente visivel (usado apos alterar dados).</summary>
+    /// <summary>Recarrega apenas a página atualmente apresentada.</summary>
     public void AtualizarPaginaAtual()
     {
         if (!_paginas.TryGetValue(_paginaAtual, out PaginaBase? pagina)) return;
@@ -268,6 +279,7 @@ public sealed class MainForm : Form
     }
 
     /// <summary>Recarrega todas as paginas (por exemplo apos inserir dados de demonstração).</summary>
+    /// <summary>Recarrega todas as páginas, por exemplo após uma alteração global dos dados.</summary>
     public void AtualizarTodasAsPaginas()
     {
         foreach (PaginaBase pagina in _paginas.Values)
@@ -276,11 +288,13 @@ public sealed class MainForm : Form
         }
     }
 
+    /// <summary>Atualiza a hora apresentada no cabeçalho segundo a cultura de formatação da aplicação.</summary>
     private void AtualizarRelogio()
     {
         _rotuloRelogio.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm", Formatacao.Cultura);
     }
 
+    /// <summary>Liberta o temporizador da janela antes de concluir o encerramento normal.</summary>
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         _temporizador.Stop();

@@ -19,6 +19,7 @@ public sealed class PaginaTecnicos : PaginaBase
     private BotaoTema _btnEliminar = null!;
     private List<Tecnico> _tecnicos = new();
 
+    /// <summary>Constrói a pesquisa, o filtro de estado, a grelha e os comandos de gestão de técnicos.</summary>
     public PaginaTecnicos()
     {
         Dock = DockStyle.Fill;
@@ -43,6 +44,7 @@ public sealed class PaginaTecnicos : PaginaBase
         _cmbEstado.Items.Add("Apenas inativos");
         _cmbEstado.SelectedIndex = 0;
         _cmbEstado.Width = 170;
+        // Alterar o filtro de estado ou o texto de pesquisa volta a carregar a lista.
         _cmbEstado.SelectedIndexChanged += (_, _) => CarregarDados();
 
         BotaoTema btnNovo = BotaoTema.Primario("Novo técnico", IconeTipo.Adicionar);
@@ -124,13 +126,17 @@ public sealed class PaginaTecnicos : PaginaBase
     public override string Titulo => "Gestão de técnicos";
     public override string Subtitulo => "Equipa técnica, especialidades e atribuições";
 
+    /// <summary>Atualiza os técnicos sempre que a página é apresentada.</summary>
     public override void Recarregar() => CarregarDados();
 
+    /// <summary>Adiciona à grelha a coluna que indica se o técnico está ativo.</summary>
     private static void ConstrutoruiEstado(DataGridView grelha)
         => ConstrutorUi.Coluna(grelha, "estado", "Estado", 70, DataGridViewContentAlignment.MiddleCenter);
 
+    /// <summary>Converte o filtro de estado, pesquisa os técnicos e atualiza linhas, estilos e contagem.</summary>
     private void CarregarDados()
     {
+        // O valor nulo representa a opção sem restrição entre técnicos ativos e inativos.
         bool? somenteAtivos = _cmbEstado.SelectedIndex switch
         {
             1 => true,
@@ -165,6 +171,7 @@ public sealed class PaginaTecnicos : PaginaBase
         AtualizarEstadoBotoes();
     }
 
+    /// <summary>Ativa os comandos que exigem registo selecionado e desativa-os quando não há seleção.</summary>
     private void AtualizarEstadoBotoes()
     {
         bool temSelecao = TecnicoSelecionado() is not null;
@@ -174,6 +181,7 @@ public sealed class PaginaTecnicos : PaginaBase
         _btnEliminar.Enabled = temSelecao;
     }
 
+    /// <summary>Obtém o técnico da linha atual, verificando os limites da lista carregada.</summary>
     private Tecnico? TecnicoSelecionado()
     {
         if (_grelha.SelectedRows.Count == 0) return null;
@@ -182,6 +190,7 @@ public sealed class PaginaTecnicos : PaginaBase
         return _tecnicos[indice];
     }
 
+    /// <summary>Abre o registo de um técnico novo e recarrega a lista após a confirmação.</summary>
     private void NovoTecnico()
     {
         using var formulario = new FormularioTecnico(Contexto, null);
@@ -191,6 +200,7 @@ public sealed class PaginaTecnicos : PaginaBase
         }
     }
 
+    /// <summary>Exige uma seleção válida e abre o formulário de edição do técnico.</summary>
     private void EditarTecnico()
     {
         Tecnico? tecnico = TecnicoSelecionado();
@@ -207,6 +217,7 @@ public sealed class PaginaTecnicos : PaginaBase
         }
     }
 
+    /// <summary>Confirma a desativação quando aplicável e alterna o estado ativo do técnico.</summary>
     private void AlterarEstado()
     {
         Tecnico? tecnico = TecnicoSelecionado();
@@ -216,6 +227,7 @@ public sealed class PaginaTecnicos : PaginaBase
             return;
         }
 
+        // A desativação requer confirmação por retirar o técnico das novas atribuições.
         if (tecnico.Ativo)
         {
             if (!Ui.Confirmar(
@@ -240,6 +252,7 @@ public sealed class PaginaTecnicos : PaginaBase
         }
     }
 
+    /// <summary>Obtém as reparações atribuídas ao técnico e apresenta-as numa janela apenas de consulta.</summary>
     private void VerReparacoes()
     {
         Tecnico? tecnico = TecnicoSelecionado();
@@ -254,6 +267,7 @@ public sealed class PaginaTecnicos : PaginaBase
         dialogo.ShowDialog(this);
     }
 
+    /// <summary>Confirma a eliminação e apresenta o resultado do serviço, que preserva associações históricas.</summary>
     private void EliminarTecnico()
     {
         Tecnico? tecnico = TecnicoSelecionado();
@@ -263,6 +277,7 @@ public sealed class PaginaTecnicos : PaginaBase
             return;
         }
 
+        // Informa previamente que a existência de reparações pode levar à preservação do registo por desativação.
         if (!Ui.Confirmar(
                 $"Tem a certeza de que pretende eliminar o técnico '{tecnico.Nome}'?\n\n" +
                 "Se existirem reparações atribuídas, o sistema vai sugerir a desativação para preservar o histórico.",
@@ -284,6 +299,7 @@ public sealed class PaginaTecnicos : PaginaBase
         }
     }
 
+    /// <summary>Compõe a barra específica desta página com filtros à esquerda e ações à direita.</summary>
     private static TableLayoutPanel CriarBarraFerramentasPersonalizado(Control esquerda, params Control[] botoes)
     {
         var tabela = new TableLayoutPanel

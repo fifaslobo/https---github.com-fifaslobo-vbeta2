@@ -17,6 +17,7 @@ public static class SuiteTestes
     /// <summary>Cria um contexto de aplicacao com uma base de dados nova e vazia.</summary>
     public static ContextoAplicacao CriarContexto()
     {
+        // Cria um ficheiro SQLite único por teste para impedir dependências entre casos.
         string pasta = Path.Combine(Path.GetTempPath(), "TechRepairTestes");
         Directory.CreateDirectory(pasta);
         string caminho = Path.Combine(pasta, $"test_{Guid.NewGuid():N}.db");
@@ -30,6 +31,7 @@ public static class SuiteTestes
     /// <summary>Elimina todos os ficheiros de base de dados usados nos testes.</summary>
     public static void Limpar()
     {
+        // Apaga os ficheiros temporários no fim da suite, tolerando bloqueios do sistema.
         foreach (string ficheiro in FicheirosCriados)
         {
             try
@@ -47,6 +49,7 @@ public static class SuiteTestes
     /// <summary>Constrói a suite completa.</summary>
     public static List<CasoTeste> Casos()
     {
+        // Descreve os cenários funcionais de persistência, validação, relatórios e integração.
         return new List<CasoTeste>
         {
             new("01. Cria a base de dados e todas as tabelas automaticamente",
@@ -114,6 +117,7 @@ public static class SuiteTestes
 
     private static void TesteCriacaoBaseDados()
     {
+        // Confirma a criação física da base de dados e das tabelas do esquema.
         ContextoAplicacao contexto = CriarContexto();
 
         List<string> tabelas = DbInitializer.ListarTabelas(contexto.BaseDados);
@@ -130,6 +134,7 @@ public static class SuiteTestes
 
     private static void TesteCriarCliente()
     {
+        // Verifica a criação de um cliente e a persistência dos campos principais.
         ContextoAplicacao contexto = CriarContexto();
 
         var cliente = new Cliente
@@ -154,6 +159,7 @@ public static class SuiteTestes
 
     private static void TesteEditarCliente()
     {
+        // Confirma que guardar um cliente existente atualiza o registo sem duplicação.
         ContextoAplicacao contexto = CriarContexto();
 
         ResultadoOperacao criacao = contexto.Clientes.Guardar(new Cliente { Nome = "Nome Antigo" });
@@ -175,6 +181,7 @@ public static class SuiteTestes
 
     private static void TestePesquisarCliente()
     {
+        // Valida a pesquisa de clientes pelos campos de identificação e contacto.
         ContextoAplicacao contexto = CriarContexto();
 
         contexto.Clientes.Guardar(new Cliente
@@ -200,6 +207,7 @@ public static class SuiteTestes
 
     private static void TesteCriarEquipamento()
     {
+        // Verifica a criação de equipamento e a associação ao nome do cliente.
         ContextoAplicacao contexto = CriarContexto();
         ResultadoOperacao cliente = contexto.Clientes.Guardar(new Cliente { Nome = "Cliente Teste" });
 
@@ -224,6 +232,7 @@ public static class SuiteTestes
 
     private static void TesteValidacaoEquipamento()
     {
+        // Confirma que são rejeitados equipamentos sem dados obrigatórios ou com série duplicada.
         ContextoAplicacao contexto = CriarContexto();
         ResultadoOperacao cliente = contexto.Clientes.Guardar(new Cliente { Nome = "Cliente Teste" });
 
@@ -255,6 +264,7 @@ public static class SuiteTestes
 
     private static void TesteCriarTecnico()
     {
+        // Verifica a gravação, listagem e pesquisa de um técnico ativo.
         ContextoAplicacao contexto = CriarContexto();
 
         ResultadoOperacao resultado = contexto.Tecnicos.Guardar(new Tecnico
@@ -274,6 +284,7 @@ public static class SuiteTestes
 
     private static void TesteDesativarTecnico()
     {
+        // Garante que a desativação preserva o histórico e impede novas atribuições.
         ContextoAplicacao contexto = CriarContexto();
 
         ResultadoOperacao tecnico = contexto.Tecnicos.Guardar(new Tecnico
@@ -327,6 +338,7 @@ public static class SuiteTestes
 
     private static void TesteAbrirReparacao()
     {
+        // Confirma a abertura da reparação com dados derivados do equipamento associado.
         ContextoAplicacao contexto = CriarContexto();
 
         ResultadoOperacao cliente = contexto.Clientes.Guardar(new Cliente { Nome = "Cliente Reparacao" });
@@ -355,6 +367,7 @@ public static class SuiteTestes
 
     private static void TesteAtribuirTecnico()
     {
+        // Verifica a atribuição posterior de um técnico a uma reparação existente.
         ContextoAplicacao contexto = CriarContexto();
 
         ResultadoOperacao cliente = contexto.Clientes.Guardar(new Cliente { Nome = "Cliente" });
@@ -380,6 +393,7 @@ public static class SuiteTestes
 
     private static void TesteRegistarIntervencoes()
     {
+        // Confirma que várias intervenções podem ser associadas à mesma reparação.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
@@ -413,6 +427,7 @@ public static class SuiteTestes
 
     private static void TesteCalculoCustos()
     {
+        // Valida os custos individuais e a soma das intervenções da reparação.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
@@ -444,6 +459,7 @@ public static class SuiteTestes
 
     private static void TesteAtualizacaoTotal()
     {
+        // Confirma que o total é recalculado após editar ou eliminar uma intervenção.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
@@ -468,6 +484,7 @@ public static class SuiteTestes
 
     private static void TesteAlterarEstado()
     {
+        // Verifica a transição para concluída e o registo da respetiva data.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
@@ -482,6 +499,7 @@ public static class SuiteTestes
 
     private static void TesteLimparDataConclusao()
     {
+        // Confirma que reabrir uma reparação remove a data de conclusão anterior.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
@@ -498,6 +516,7 @@ public static class SuiteTestes
 
     private static void TesteEstadoEntregue()
     {
+        // Verifica a transição de concluída para entregue sem perder a data de conclusão.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
@@ -513,6 +532,7 @@ public static class SuiteTestes
 
     private static void TestePesquisarReparacoes()
     {
+        // Exercita filtros independentes e combinados sobre cliente, estado, técnico, texto e datas.
         ContextoAplicacao contexto = CriarContexto();
 
         ResultadoOperacao clienteA = contexto.Clientes.Guardar(new Cliente { Nome = "Cliente Alfa" });
@@ -590,6 +610,7 @@ public static class SuiteTestes
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
+        // Confirma que o histórico e o filtro devolvem as reparações do equipamento.
         base1.Contexto.Reparacoes.Guardar(new Reparacao
         {
             IdEquipamento = base1.IdEquipamento, DataEntrada = DateTime.Today.AddDays(-20),
@@ -611,6 +632,7 @@ public static class SuiteTestes
 
     private static void TestePersistencia()
     {
+        // Verifica que os dados continuam disponíveis após criar um novo contexto de ligação.
         ContextoAplicacao contexto = CriarContexto();
         string caminho = contexto.BaseDados.DatabasePath;
 
@@ -632,6 +654,7 @@ public static class SuiteTestes
     {
         ContextoAplicacao contexto = CriarContexto();
 
+        // Exercita a rejeição de campos obrigatórios ausentes e valores fora dos limites.
         Assercao.Falso(contexto.Clientes.Guardar(new Cliente { Nome = "  " }).Sucesso,
             "Cliente sem nome e recusado");
         Assercao.Falso(contexto.Clientes.Guardar(new Cliente { Nome = "X", Email = "email-invalido" }).Sucesso,
@@ -682,6 +705,7 @@ public static class SuiteTestes
 
     private static void TesteIntegridadeReferencial()
     {
+        // Confirma que tanto o SQLite como a camada de serviço rejeitam referências inexistentes.
         ContextoAplicacao contexto = CriarContexto();
 
         // Insercao direta de uma reparacao com equipamento inexistente.
@@ -715,6 +739,7 @@ public static class SuiteTestes
 
     private static void TesteEliminacaoComHistorico()
     {
+        // Verifica que o histórico protege registos associados e que dados sem histórico podem ser removidos.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
@@ -743,6 +768,7 @@ public static class SuiteTestes
 
     private static void TesteEliminacaoEmCascata()
     {
+        // Confirma que remover uma reparação elimina as intervenções dependentes.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
@@ -767,6 +793,7 @@ public static class SuiteTestes
 
     private static void TesteRelatorios()
     {
+        // Verifica totais e agrupamentos de reparações por estado e técnico.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
@@ -804,6 +831,7 @@ public static class SuiteTestes
 
     private static void TesteExportacaoCsv()
     {
+        // Valida conteúdo, separador e codificação do ficheiro exportado.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
@@ -838,6 +866,7 @@ public static class SuiteTestes
 
     private static void TesteDadosDemonstracao()
     {
+        // Confirma a carga inicial dos dados demonstrativos e a prevenção de duplicados.
         ContextoAplicacao contexto = CriarContexto();
 
         ResultadoOperacao primeira = contexto.DadosDemonstracao.Inserir();
@@ -858,9 +887,11 @@ public static class SuiteTestes
 
     private static void TesteIndicadores()
     {
+        // Compara os indicadores do painel com os registos e custos preparados para o cenário.
         ContextoAplicacao contexto = CriarContexto();
         Cenario base1 = PrepararReparacao(contexto);
 
+        // Compara os indicadores e a lista recente do painel com um cenário conhecido.
         base1.Contexto.Intervencoes.Guardar(new Intervencao
         {
             IdReparacao = base1.IdReparacao, DataIntervencao = DateTime.Today,
@@ -881,6 +912,7 @@ public static class SuiteTestes
 
     private static void TesteIdempotenciaGuardar()
     {
+        // Verifica que a gravação e leitura preservam todos os campos do cliente.
         ContextoAplicacao contexto = CriarContexto();
 
         var original = new Cliente
@@ -912,6 +944,7 @@ public static class SuiteTestes
     /// <summary>Cenario de teste com os identificadores dos registos criados.</summary>
     private sealed class Cenario
     {
+        // Agrupa o contexto e os identificadores reutilizados pelos testes de reparação.
         public ContextoAplicacao Contexto { get; init; } = null!;
         public int IdReparacao { get; init; }
         public int IdEquipamento { get; init; }
@@ -921,6 +954,7 @@ public static class SuiteTestes
     /// <summary>Cria um cliente, um equipamento e uma reparacao, devolvendo os identificadores.</summary>
     private static Cenario PrepararReparacao(ContextoAplicacao contexto)
     {
+        // Monta a cadeia cliente-equipamento-reparação partilhada pelos testes relacionados.
         ResultadoOperacao cliente = contexto.Clientes.Guardar(new Cliente { Nome = "Cliente de Teste" });
         ResultadoOperacao equipamento = contexto.Equipamentos.Guardar(new Equipamento
         {

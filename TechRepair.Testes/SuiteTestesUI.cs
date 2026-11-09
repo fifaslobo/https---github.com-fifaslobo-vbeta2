@@ -17,6 +17,7 @@ public static class SuiteTestesUI
     /// <summary>Casos de teste da interface.</summary>
     public static List<CasoTeste> Casos()
     {
+        // Regista verificações das páginas, formulários e estrutura visual principal.
         return new List<CasoTeste>
         {
             new("UI-01. A janela principal abre e apresenta todas as páginas",
@@ -52,6 +53,7 @@ public static class SuiteTestesUI
 
     private static void TesteJanelaPrincipalAbre()
     {
+        // Confirma que a janela abre e que a navegação percorre todas as páginas registadas.
         ContextoAplicacao contexto = CriarContextoComDados();
         using var form = new MainForm(contexto);
 
@@ -82,6 +84,7 @@ public static class SuiteTestesUI
 
     private static void TestePainelInicial()
     {
+        // Verifica a construção das tabelas do painel e a presença dos indicadores esperados.
         ContextoAplicacao contexto = CriarContextoComDados();
         using var form = new MainForm(contexto);
         form.Show();
@@ -110,6 +113,7 @@ public static class SuiteTestesUI
 
     private static void TestePaginaClientes()
     {
+        // Confirma que a página de clientes apresenta registos provenientes da base de dados.
         ContextoAplicacao contexto = CriarContextoComDados();
         using var form = new MainForm(contexto);
         form.Show();
@@ -130,6 +134,7 @@ public static class SuiteTestesUI
 
     private static void TestePaginaEquipamentos()
     {
+        // Confirma que a grelha da página de equipamentos é preenchida.
         ContextoAplicacao contexto = CriarContextoComDados();
         using var form = new MainForm(contexto);
         form.Show();
@@ -148,6 +153,7 @@ public static class SuiteTestesUI
 
     private static void TestePaginaTecnicos()
     {
+        // Confirma que a grelha da página de técnicos é preenchida.
         ContextoAplicacao contexto = CriarContextoComDados();
         using var form = new MainForm(contexto);
         form.Show();
@@ -166,6 +172,7 @@ public static class SuiteTestesUI
 
     private static void TestePaginaReparacoes()
     {
+        // Verifica a listagem de reparações e a apresentação monetária do total.
         ContextoAplicacao contexto = CriarContextoComDados();
         using var form = new MainForm(contexto);
         form.Show();
@@ -187,6 +194,7 @@ public static class SuiteTestesUI
 
     private static void TestePaginaRelatorios()
     {
+        // Confirma que a página constrói as tabelas de resumo dos relatórios.
         ContextoAplicacao contexto = CriarContextoComDados();
         using var form = new MainForm(contexto);
         form.Show();
@@ -205,6 +213,7 @@ public static class SuiteTestesUI
 
     private static void TestePaginaBaseDados()
     {
+        // Verifica a apresentação da informação SQLite e do script do esquema.
         ContextoAplicacao contexto = CriarContextoComDados();
         using var form = new MainForm(contexto);
         form.Show();
@@ -225,6 +234,7 @@ public static class SuiteTestesUI
 
     private static void TesteFichaCliente()
     {
+        // Confirma que a ficha agrega os equipamentos e reparações do cliente escolhido.
         ContextoAplicacao contexto = CriarContextoComDados();
         Cliente cliente = contexto.Clientes.Listar().First();
 
@@ -242,6 +252,7 @@ public static class SuiteTestesUI
 
     private static void TesteDetalheReparacao()
     {
+        // Verifica as intervenções, o respetivo custo e o total da reparação.
         ContextoAplicacao contexto = CriarContextoComDados();
         Reparacao reparacao = contexto.Reparacoes.Listar().First();
 
@@ -262,6 +273,7 @@ public static class SuiteTestesUI
 
     private static void TesteFormulariosEdicao()
     {
+        // Abre formulários de criação e edição para detetar falhas na sua construção.
         ContextoAplicacao contexto = CriarContextoComDados();
         Cliente cliente = contexto.Clientes.Listar().First();
         Equipamento equipamento = contexto.Equipamentos.Listar().First();
@@ -295,6 +307,7 @@ public static class SuiteTestesUI
 
     private static void TesteLayout()
     {
+        // Valida dimensões, regiões de navegação, páginas registadas e título ativo.
         ContextoAplicacao contexto = CriarContextoComDados();
         using var form = new MainForm(contexto);
         form.Show();
@@ -340,6 +353,7 @@ public static class SuiteTestesUI
 
     private static ContextoAplicacao CriarContextoComDados()
     {
+        // Fornece a cada teste de interface uma base de dados com conteúdo demonstrativo.
         ContextoAplicacao contexto = SuiteTestes.CriarContexto();
         contexto.DadosDemonstracao.Inserir();
         return contexto;
@@ -361,6 +375,7 @@ public static class SuiteTestesUI
 
     private static T? ProcurarPagina<T>(Control raiz) where T : Control
     {
+        // Percorre recursivamente a árvore de controlos até encontrar a página pretendida.
         foreach (Control controlo in raiz.Controls)
         {
             if (controlo is T direta) return direta;
@@ -379,6 +394,7 @@ public static class SuiteTestesUI
 
     private static void Recolher(Control raiz, List<DataGridView> grelhas)
     {
+        // Acumula as grelhas encontradas nos descendentes do controlo fornecido.
         foreach (Control controlo in raiz.Controls)
         {
             if (controlo is DataGridView grelha) grelhas.Add(grelha);
@@ -395,6 +411,7 @@ public static class SuiteTestesUI
 
     private static void RecolherControlo<T>(Control raiz, List<T> lista) where T : Control
     {
+        // Recolhe controlos do tipo pedido ao longo de toda a árvore visual.
         foreach (Control controlo in raiz.Controls)
         {
             if (controlo is T direto) lista.Add(direto);

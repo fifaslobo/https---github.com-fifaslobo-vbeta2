@@ -15,6 +15,7 @@ public sealed class PaginaEquipamentos : PaginaBase
     private readonly Label _rotuloContagem = new();
     private List<Equipamento> _equipamentos = new();
 
+    /// <summary>Constrói a pesquisa, o filtro por cliente, a grelha e os comandos de equipamento.</summary>
     public PaginaEquipamentos()
     {
         Dock = DockStyle.Fill;
@@ -89,6 +90,7 @@ public sealed class PaginaEquipamentos : PaginaBase
         ConstrutorUi.Coluna(_grelha, "data", "Data de registo", 100, DataGridViewContentAlignment.MiddleCenter);
         _grelha.Dock = DockStyle.Fill;
         _grelha.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) EditarEquipamento(); };
+        // Os comandos dependentes de um registo só ficam disponíveis quando há uma linha válida selecionada.
         _grelha.SelectionChanged += (_, _) =>
         {
             bool temSelecao = EquipamentoSelecionado() is not null;
@@ -111,18 +113,21 @@ public sealed class PaginaEquipamentos : PaginaBase
 
         Controls.Add(raiz);
 
+        // A pesquisa textual também atualiza a grelha com o filtro de proprietário atualmente escolhido.
         _pesquisa.Pesquisado += (_, _) => CarregarDados();
     }
 
     public override string Titulo => "Gestão de equipamentos";
     public override string Subtitulo => "Equipamentos registados, proprietários e histórico de reparações";
 
+    /// <summary>Atualiza primeiro os clientes do filtro e depois os equipamentos apresentados.</summary>
     public override void Recarregar()
     {
         CarregarListaClientes();
         CarregarDados();
     }
 
+    /// <summary>Atualiza o filtro de clientes preservando a opção selecionada sempre que ainda existe.</summary>
     private void CarregarListaClientes()
     {
         int selecionado = _cmbCliente.SelectedItem is Cliente cliente ? cliente.IdCliente : 0;
@@ -138,6 +143,7 @@ public sealed class PaginaEquipamentos : PaginaBase
         _cmbCliente.SelectedIndex = indice >= 0 ? indice : 0;
     }
 
+    /// <summary>Aplica a pesquisa e o filtro por proprietário e atualiza a grelha e a contagem.</summary>
     private void CarregarDados()
     {
         int? clienteId = _cmbCliente.SelectedItem is Cliente cliente && cliente.IdCliente > 0
@@ -167,6 +173,7 @@ public sealed class PaginaEquipamentos : PaginaBase
             : $"{_equipamentos.Count} equipamentos encontrados";
     }
 
+    /// <summary>Resolve a linha selecionada para o equipamento correspondente, validando o índice da lista.</summary>
     private Equipamento? EquipamentoSelecionado()
     {
         if (_grelha.SelectedRows.Count == 0) return null;
@@ -175,6 +182,7 @@ public sealed class PaginaEquipamentos : PaginaBase
         return _equipamentos[indice];
     }
 
+    /// <summary>Abre o formulário de criação e atualiza a grelha após uma gravação bem-sucedida.</summary>
     private void NovoEquipamento()
     {
         using var formulario = new FormularioEquipamento(Contexto, null);
@@ -184,6 +192,7 @@ public sealed class PaginaEquipamentos : PaginaBase
         }
     }
 
+    /// <summary>Exige um equipamento selecionado antes de abrir o formulário de edição.</summary>
     private void EditarEquipamento()
     {
         Equipamento? equipamento = EquipamentoSelecionado();
@@ -200,6 +209,7 @@ public sealed class PaginaEquipamentos : PaginaBase
         }
     }
 
+    /// <summary>Abre a consulta do histórico do equipamento selecionado.</summary>
     private void VerHistorico()
     {
         Equipamento? equipamento = EquipamentoSelecionado();
@@ -213,6 +223,7 @@ public sealed class PaginaEquipamentos : PaginaBase
         historico.ShowDialog(this);
     }
 
+    /// <summary>Confirma a eliminação, delega-a no serviço e atualiza a lista conforme o resultado.</summary>
     private void EliminarEquipamento()
     {
         Equipamento? equipamento = EquipamentoSelecionado();
@@ -222,6 +233,7 @@ public sealed class PaginaEquipamentos : PaginaBase
             return;
         }
 
+        // A confirmação evita uma eliminação acidental; o serviço impede a remoção de equipamentos associados a reparações.
         if (!Ui.Confirmar(
                 $"Tem a certeza de que pretende eliminar o equipamento '{equipamento.DescricaoCompleta}'?\n\n" +
                 "A eliminação só é possível se o equipamento não tiver reparações associadas.",

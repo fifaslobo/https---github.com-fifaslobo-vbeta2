@@ -43,6 +43,7 @@ public static class Formatacao
     {
         if (string.IsNullOrWhiteSpace(valor)) return DateTime.Today;
 
+        // Tenta primeiro os formatos conhecidos da base de dados e dos formulários.
         string[] formatos =
         {
             FormatoDataBaseDados,
@@ -59,6 +60,7 @@ public static class Formatacao
             return exata;
         }
 
+        // Como alternativa, aceita outros formatos reconhecidos pela cultura invariável.
         if (DateTime.TryParse(valor, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime generica))
         {
             return generica;
@@ -73,6 +75,7 @@ public static class Formatacao
         valor = 0m;
         if (string.IsNullOrWhiteSpace(texto)) return false;
 
+        // Remove símbolos e normaliza separadores antes da conversão segundo pt-PT.
         string limpo = texto.Trim().Replace("€", string.Empty).Replace(" ", string.Empty);
         if (limpo.Contains(',') && limpo.Contains('.'))
         {

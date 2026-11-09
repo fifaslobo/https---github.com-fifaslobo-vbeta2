@@ -11,6 +11,7 @@ internal static class Program
 {
     private static int Main()
     {
+        // Configura a saída e a interface para os testes de janelas reais.
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -20,6 +21,7 @@ internal static class Program
         Console.WriteLine();
 
         Assercao.Reiniciar();
+        // Junta os testes de domínio e os testes de interface numa única execução.
         List<CasoTeste> casos = SuiteTestes.Casos();
         casos.AddRange(SuiteTestesUI.Casos());
 
@@ -30,6 +32,7 @@ internal static class Program
         }
         finally
         {
+            // Remove os ficheiros temporários mesmo quando um caso termina com falha.
             SuiteTestes.Limpar();
         }
 

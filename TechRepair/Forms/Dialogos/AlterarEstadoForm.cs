@@ -9,6 +9,7 @@ public sealed class AlterarEstadoForm : Form
 {
     private readonly ComboBox _cmbEstado = ConstrutorUi.CampoSelecao(240);
 
+    /// <summary>Apresenta os estados permitidos e pré-seleciona o estado atual da reparação.</summary>
     public AlterarEstadoForm(Reparacao reparacao)
     {
         Text = "Alterar estado da reparação";
@@ -37,6 +38,7 @@ public sealed class AlterarEstadoForm : Form
         _cmbEstado.DropDownStyle = ComboBoxStyle.DropDownList;
         _cmbEstado.Dock = DockStyle.Top;
         _cmbEstado.Height = 26;
+        // Constrói a lista fechada de estados e localiza a opção que corresponde ao estado atual.
         int indice = 0;
         foreach ((EstadoReparacao estado, string texto) in EstadoReparacaoHelper.Todos)
         {
@@ -65,6 +67,7 @@ public sealed class AlterarEstadoForm : Form
         BotaoTema btnConfirmar = BotaoTema.Primario("Aplicar", IconeTipo.Guardar);
         btnConfirmar.Size = new Size(120, 34);
         btnConfirmar.Margin = new Padding(8, 0, 0, 0);
+        // Converte a opção escolhida no estado do domínio e devolve-o ao formulário chamador.
         btnConfirmar.Click += (_, _) =>
         {
             EstadoSelecionado = EstadoReparacaoHelper.FromTexto(_cmbEstado.SelectedItem?.ToString());
@@ -73,6 +76,7 @@ public sealed class AlterarEstadoForm : Form
         };
         rodape.Controls.Add(btnConfirmar);
 
+        // O cancelamento devolve um resultado diferente da confirmação e não altera o estado.
         BotaoTema btnCancelar = BotaoTema.Secundario("Cancelar", IconeTipo.Fechar);
         btnCancelar.Size = new Size(110, 34);
         btnCancelar.Margin = new Padding(8, 0, 0, 0);
@@ -84,5 +88,6 @@ public sealed class AlterarEstadoForm : Form
     }
 
     /// <summary>Estado escolhido pelo utilizador.</summary>
+    /// <summary>Estado escolhido, preenchido apenas quando o utilizador confirma.</summary>
     public EstadoReparacao? EstadoSelecionado { get; private set; }
 }

@@ -36,6 +36,7 @@ public sealed class ClienteService
         cliente.Email = TextoNormalizado(cliente.Email);
         cliente.Morada = TextoNormalizado(cliente.Morada);
 
+        // Valida primeiro os campos de identificação e contacto antes de consultar ou gravar dados.
         if (!Validadores.Obrigatorio(cliente.Nome, "Nome", out string erro)) return ResultadoOperacao.Falha(erro);
         if (cliente.Nome.Length > 120) return ResultadoOperacao.Falha("O nome do cliente nao pode exceder 120 caracteres.");
         if (!Validadores.Nif(cliente.Nif, "NIF", out erro)) return ResultadoOperacao.Falha(erro);
@@ -44,6 +45,7 @@ public sealed class ClienteService
 
         if (cliente.IdCliente == 0)
         {
+            // A data é atribuída apenas quando não veio preenchida por quem chamou o serviço.
             if (cliente.DataRegisto == default) cliente.DataRegisto = DateTime.Today;
             int id = _clientes.Inserir(cliente);
             return ResultadoOperacao.Ok($"Cliente '{cliente.Nome}' registado com sucesso.", id);
@@ -75,6 +77,7 @@ public sealed class ClienteService
         int totalEquipamentos = _clientes.ContarEquipamentos(idCliente);
         int totalReparacoes = _clientes.ContarReparacoes(idCliente);
 
+        // Impede a eliminação enquanto houver registos dependentes que constituam histórico.
         if (totalEquipamentos > 0 || totalReparacoes > 0)
         {
             string detalhes = string.Empty;
@@ -107,6 +110,7 @@ public sealed class ClienteService
 
         ficha.Equipamentos = _equipamentos.Listar(clienteId: idCliente);
 
+        // Reúne o histórico de cada equipamento e calcula o valor a partir das intervenções devolvidas.
         foreach (Equipamento equipamento in ficha.Equipamentos)
         {
             List<Reparacao> doEquipamento = _reparacoes.ListarPorEquipamento(equipamento.IdEquipamento);

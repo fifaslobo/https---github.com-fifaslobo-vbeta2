@@ -17,6 +17,7 @@ public abstract class PaginaBase : UserControl
     public abstract string Subtitulo { get; }
 
     /// <summary>Metodo chamado sempre que a pagina passa a ser visivel.</summary>
+    /// <summary>Ponto de extensão chamado pela janela principal quando a página deve atualizar os dados.</summary>
     public virtual void Recarregar()
     {
     }
@@ -25,6 +26,7 @@ public abstract class PaginaBase : UserControl
     /// Cria a barra de ferramentas de uma pagina: barra de pesquisa a esquerda
     /// e botoes de acao alinhados a direita.
     /// </summary>
+    /// <summary>Compõe uma barra opcional de pesquisa e um conjunto de botões alinhados à direita.</summary>
     protected static TableLayoutPanel CriarBarraFerramentas(BarraPesquisa? pesquisa, params Control[] botoes)
     {
         var tabela = new TableLayoutPanel
@@ -68,5 +70,6 @@ public abstract class PaginaBase : UserControl
     }
 
     /// <summary>Mostra uma mensagem de erro associada a pagina.</summary>
+    /// <summary>Apresenta uma mensagem de erro com a identificação da aplicação.</summary>
     protected void MostrarErro(string mensagem) => Ui.Erro(mensagem, "TechRepair");
 }

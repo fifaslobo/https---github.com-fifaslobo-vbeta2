@@ -14,6 +14,7 @@ public sealed class ContextoAplicacao
     {
         BaseDados = baseDados;
 
+        // Cria uma instância de cada repositório, todas ligadas à mesma fábrica de ligações.
         var clientes = new ClienteRepository(baseDados);
         var equipamentos = new EquipamentoRepository(baseDados);
         var tecnicos = new TecnicoRepository(baseDados);
@@ -30,6 +31,7 @@ public sealed class ContextoAplicacao
         DashboardRepository = dashboard;
         RelatorioRepository = relatorios;
 
+        // Injeta os repositórios nos serviços que aplicam as regras da aplicação.
         Clientes = new ClienteService(clientes, equipamentos, reparacoes);
         Equipamentos = new EquipamentoService(equipamentos, clientes, reparacoes);
         Tecnicos = new TecnicoService(tecnicos, reparacoes);

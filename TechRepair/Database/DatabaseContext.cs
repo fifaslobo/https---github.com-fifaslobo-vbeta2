@@ -12,6 +12,7 @@ public sealed class DatabaseContext
 
     public DatabaseContext(string databasePath)
     {
+        // Normaliza o caminho e cria a pasta antes de preparar a ligação SQLite.
         DatabasePath = Path.GetFullPath(databasePath);
 
         string? pasta = Path.GetDirectoryName(DatabasePath);
@@ -35,6 +36,7 @@ public sealed class DatabaseContext
     /// <summary>Abre uma ligacao nova, ja com as chaves estrangeiras ativas.</summary>
     public SqliteConnection OpenConnection()
     {
+        // Cada chamada recebe uma ligação independente com integridade referencial ativa.
         var connection = new SqliteConnection(_connectionString);
         connection.Open();
         try
@@ -45,6 +47,7 @@ public sealed class DatabaseContext
         }
         catch
         {
+            // Liberta a ligação se a configuração da sessão falhar durante a abertura.
             connection.Dispose();
             throw;
         }

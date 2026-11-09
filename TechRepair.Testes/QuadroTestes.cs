@@ -15,6 +15,7 @@ public static class Assercao
 
     public static void Reiniciar()
     {
+        // Repõe a contagem e os detalhes antes de iniciar uma nova execução da suite.
         _total = 0;
         _falhas = 0;
         _detalheFalhas.Clear();
@@ -22,6 +23,7 @@ public static class Assercao
 
     public static void Verdadeiro(bool condicao, string descricao)
     {
+        // Centraliza a contagem e o registo de falhas de todas as asserções.
         _total++;
         if (!condicao)
         {
@@ -57,6 +59,7 @@ public static class Assercao
 
     public static void Lanca<TExcecao>(Action acao, string descricao) where TExcecao : Exception
     {
+        // Considera sucesso apenas a exceção esperada; regista ausência ou tipo inesperado.
         _total++;
         try
         {
@@ -96,6 +99,7 @@ public static class Executor
 {
     public static int Executar(IEnumerable<CasoTeste> casos)
     {
+        // Executa todos os casos isoladamente e agrega o tempo e as falhas da suite.
         int indice = 0;
         int total = casos.Count();
         Stopwatch cronometro = Stopwatch.StartNew();
@@ -130,6 +134,7 @@ public static class Executor
 
         if (Assercao.Falhas > 0)
         {
+            // Apresenta os motivos acumulados para facilitar a análise das falhas.
             Console.WriteLine();
             Console.WriteLine("Detalhe das falhas:");
             foreach (string falha in Assercao.DetalheFalhas)

@@ -31,6 +31,7 @@ public sealed class IntervencaoService
         intervencao.PecasUtilizadas = TextoNormalizado(intervencao.PecasUtilizadas);
         intervencao.Observacoes = TextoNormalizado(intervencao.Observacoes);
 
+        // Confirma o conteúdo obrigatório e a existência da reparação proprietária.
         if (!Validadores.Obrigatorio(intervencao.DescricaoTrabalho, "Descricao do trabalho", out string erro))
         {
             return ResultadoOperacao.Falha(erro);
@@ -46,6 +47,7 @@ public sealed class IntervencaoService
             return ResultadoOperacao.Falha("A reparacao associada a esta intervencao nao existe.");
         }
 
+        // A data tem de ser válida e não pode estar no futuro.
         if (!Validadores.DataValida(intervencao.DataIntervencao, "Data da intervencao", out erro))
         {
             return ResultadoOperacao.Falha(erro);
@@ -55,6 +57,7 @@ public sealed class IntervencaoService
             return ResultadoOperacao.Falha(erro);
         }
 
+        // Impede valores negativos no tempo de trabalho e nos dois componentes do custo.
         if (!Validadores.HorasNaoNegativas(intervencao.TempoTrabalhoHoras, "Tempo de trabalho", out erro))
         {
             return ResultadoOperacao.Falha(erro);
@@ -70,6 +73,7 @@ public sealed class IntervencaoService
 
         if (intervencao.IdIntervencao == 0)
         {
+            // Separa a criação da atualização para devolver a identificação adequada em cada caso.
             int id = _intervencoes.Inserir(intervencao);
             return ResultadoOperacao.Ok(
                 $"Intervencao registada com sucesso. Custo: {Formatacao.Dinheiro(intervencao.CustoTotal)}.", id);

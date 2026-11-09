@@ -22,6 +22,7 @@ public sealed class FormularioReparacao : FormularioBase
     private readonly TextBox _txtDiagnostico = ConstrutorUi.CampoTextoMultilinha(2, 400);
     private readonly TextBox _txtObservacoes = ConstrutorUi.CampoTextoMultilinha(2, 400);
 
+    /// <summary>Prepara uma ordem nova ou existente e carrega equipamentos e técnicos elegíveis.</summary>
     public FormularioReparacao(ContextoAplicacao contexto, Reparacao? reparacao)
         : base(reparacao is null ? "Nova ordem de reparação" : $"Reparação {reparacao.Numero}",
             reparacao is null ? "Abra uma nova ordem de reparação" : "Altere os dados da ordem de reparação",
@@ -41,6 +42,7 @@ public sealed class FormularioReparacao : FormularioBase
         ConstruirRodape();
     }
 
+    /// <summary>Constrói os campos, popula as listas e inicializa o formulário com a ordem selecionada.</summary>
     private void ConstruirCorpo()
     {
         var cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(18, 16, 18, 14) };
@@ -62,6 +64,7 @@ public sealed class FormularioReparacao : FormularioBase
         {
             _cmbEquipamento.Items.Add(new OpcaoEquipamento(equipamento));
         }
+        // Mantém o nome do proprietário sincronizado com o equipamento escolhido.
         _cmbEquipamento.SelectedIndexChanged += (_, _) => AtualizarCliente();
 
         _rotuloCliente.Dock = DockStyle.Fill;
@@ -96,6 +99,7 @@ public sealed class FormularioReparacao : FormularioBase
         Corpo.Controls.Add(cartao);
 
         // ---- Preenchimento inicial ----
+        // Preenche os campos existentes e escolhe valores válidos por omissão para uma ordem nova.
         if (_equipamentos.Count == 0)
         {
             _cmbEquipamento.Enabled = false;
@@ -125,6 +129,7 @@ public sealed class FormularioReparacao : FormularioBase
         AtualizarCliente();
     }
 
+    /// <summary>Apresenta o cliente associado à opção de equipamento atualmente selecionada.</summary>
     private void AtualizarCliente()
     {
         if (_cmbEquipamento.SelectedItem is OpcaoEquipamento opcao)
@@ -137,6 +142,7 @@ public sealed class FormularioReparacao : FormularioBase
         }
     }
 
+    /// <summary>Dispõe o rótulo e o controlo nas colunas correspondentes da linha.</summary>
     private static void AdicionarLinha(TableLayoutPanel tabela, int linha, Label rotulo, Control controlo)
     {
         rotulo.Dock = DockStyle.Fill;
@@ -148,8 +154,10 @@ public sealed class FormularioReparacao : FormularioBase
         tabela.Controls.Add(controlo, 1, linha);
     }
 
+    /// <summary>Associa os comandos de guardar e cancelar aos botões do rodapé.</summary>
     private void ConstruirRodape()
     {
+        // Os eventos dos botões encaminham para guardar a ordem ou cancelar a edição.
         BotaoTema btnGuardar = BotaoRodape("Guardar", IconeTipo.Guardar);
         btnGuardar.Click += (_, _) => Guardar();
         Rodape.Controls.Add(btnGuardar);
@@ -159,6 +167,7 @@ public sealed class FormularioReparacao : FormularioBase
         Rodape.Controls.Add(btnCancelar);
     }
 
+    /// <summary>Converte as seleções e campos em dados de reparação e delega validação e gravação no serviço.</summary>
     private void Guardar()
     {
         var reparacao = new Reparacao
@@ -176,6 +185,7 @@ public sealed class FormularioReparacao : FormularioBase
 
         ResultadoOperacao resultado = _servico.Guardar(reparacao);
 
+        // Em caso de validação falhada, informa o utilizador e conserva os valores introduzidos.
         if (!resultado.Sucesso)
         {
             MostrarErro(resultado.Mensagem);
@@ -189,6 +199,7 @@ public sealed class FormularioReparacao : FormularioBase
 
     // ---- Elementos auxiliares das listas ----
 
+    /// <summary>Apresenta a descrição do equipamento e conserva o identificador e o cliente selecionados.</summary>
     private sealed class OpcaoEquipamento
     {
         public OpcaoEquipamento(Equipamento equipamento)
@@ -205,6 +216,7 @@ public sealed class FormularioReparacao : FormularioBase
         public override string ToString() => Texto;
     }
 
+    /// <summary>Associa o texto visível do técnico ao respetivo identificador.</summary>
     private sealed class OpcaoTecnico
     {
         public OpcaoTecnico(int id, string nome)
@@ -219,6 +231,7 @@ public sealed class FormularioReparacao : FormularioBase
         public override string ToString() => Texto;
     }
 
+    /// <summary>Associa a designação visível do estado ao valor enumerado correspondente.</summary>
     private sealed class OpcaoEstado
     {
         public OpcaoEstado(EstadoReparacao estado, string texto)

@@ -17,6 +17,7 @@ public sealed class PaginaPainel : PaginaBase
     private readonly Label _rotuloAtualizacao = new();
     private readonly CartaoIndicador[] _cartoes = new CartaoIndicador[7];
 
+    /// <summary>Constrói os indicadores, as tabelas de resumo e o acesso aos dados de demonstração.</summary>
     public PaginaPainel()
     {
         Dock = DockStyle.Fill;
@@ -119,6 +120,7 @@ public sealed class PaginaPainel : PaginaBase
     public override string Titulo => "Painel inicial";
     public override string Subtitulo => "Visão geral da atividade da assistência técnica";
 
+    /// <summary>Atualiza indicadores, reparações recentes, contagens por estado e a data da atualização.</summary>
     public override void Recarregar()
     {
         IndicadoresPainel indicadores = Contexto.Dashboard.ObterIndicadores();
@@ -178,6 +180,7 @@ public sealed class PaginaPainel : PaginaBase
             $"Base de dados: {Path.GetFileName(Contexto.BaseDados.DatabasePath)}";
     }
 
+    /// <summary>Insere os dados de demonstração e atualiza todas as páginas quando a operação tem sucesso.</summary>
     private void InserirDadosDemonstracao()
     {
         ResultadoOperacao resultado = Contexto.DadosDemonstracao.Inserir();
@@ -192,6 +195,7 @@ public sealed class PaginaPainel : PaginaBase
         }
     }
 
+    /// <summary>Envolve uma grelha num cartão com título para as secções do painel.</summary>
     private static Control CriarCartaoTabela(string titulo, DataGridView grelha)
     {
         var cartao = new Cartao

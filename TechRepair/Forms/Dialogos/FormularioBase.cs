@@ -6,6 +6,7 @@ namespace TechRepair.Forms.Dialogos;
 /// <summary>Estrutura comum dos formularios de edicao: cabecalho, corpo e rodape.</summary>
 public abstract class FormularioBase : Form
 {
+    /// <summary>Inicializa a estrutura visual comum, deixando o conteúdo específico para as subclasses.</summary>
     protected FormularioBase(string titulo, string subtitulo, int largura, int altura)
     {
         Text = titulo;
@@ -69,6 +70,7 @@ public abstract class FormularioBase : Form
     protected FlowLayoutPanel Rodape { get; }
 
     /// <summary>Cria um botao de acao alinhado a direita no rodape.</summary>
+    /// <summary>Cria e dimensiona um botão de ação para o rodapé.</summary>
     protected BotaoTema BotaoRodape(string texto, IconeTipo? icone = null, bool primario = true)
     {
         BotaoTema botao = primario ? BotaoTema.Primario(texto, icone) : BotaoTema.Secundario(texto, icone);
@@ -78,10 +80,12 @@ public abstract class FormularioBase : Form
     }
 
     /// <summary>Rotulo de campo.</summary>
+    /// <summary>Encaminha a criação de um rótulo de campo para o construtor visual comum.</summary>
     protected static Label RotuloCampo(string texto, bool obrigatorio = false)
         => ConstrutorUi.RotuloCampo(texto, obrigatorio);
 
     /// <summary>Mostra um erro de validacao junto ao formulario.</summary>
+    /// <summary>Apresenta ao utilizador a mensagem de validação devolvida pela operação.</summary>
     protected void MostrarErro(string mensagem)
     {
         Ui.Erro(mensagem, Text);

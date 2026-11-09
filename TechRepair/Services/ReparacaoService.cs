@@ -34,6 +34,7 @@ public sealed class ReparacaoService
         reparacao.Diagnostico = TextoNormalizado(reparacao.Diagnostico);
         reparacao.Observacoes = TextoNormalizado(reparacao.Observacoes);
 
+        // A avaria é indispensável; o equipamento tem de existir para evitar ordens sem proprietário.
         if (!Validadores.Obrigatorio(reparacao.DescricaoAvaria, "Descricao da avaria", out string erro))
         {
             return ResultadoOperacao.Falha(erro);
@@ -49,6 +50,7 @@ public sealed class ReparacaoService
             return ResultadoOperacao.Falha("O equipamento selecionado nao existe na base de dados.");
         }
 
+        // Valida o formato/intervalo e rejeita separadamente uma data de entrada futura.
         if (!Validadores.DataValida(reparacao.DataEntrada, "Data de entrada", out erro))
         {
             return ResultadoOperacao.Falha(erro);
@@ -60,6 +62,7 @@ public sealed class ReparacaoService
 
         if (reparacao.IdTecnico.HasValue)
         {
+            // Um técnico inativo pode manter uma atribuição existente, mas não receber uma nova ordem.
             Tecnico? tecnico = _tecnicos.ObterPorId(reparacao.IdTecnico.Value);
             if (tecnico is null)
             {
@@ -74,6 +77,7 @@ public sealed class ReparacaoService
 
         if (reparacao.IdReparacao == 0)
         {
+            // A criação normaliza a data e mantém a conclusão alinhada com o estado inicial.
             reparacao.DataEntrada = reparacao.DataEntrada.Date;
             if (EstadoReparacaoHelper.EstaFinalizada(reparacao.Estado))
             {
@@ -99,6 +103,7 @@ public sealed class ReparacaoService
         // A data de conclusao mantem-se coerente com o estado escolhido.
         if (EstadoReparacaoHelper.EstaFinalizada(reparacao.Estado))
         {
+            // Mantém uma conclusão já registada; caso contrário, usa a data atual.
             reparacao.DataConclusao ??= existente.DataConclusao ?? DateTime.Today;
         }
         else
@@ -170,6 +175,7 @@ public sealed class ReparacaoService
 
         if (idTecnico.HasValue)
         {
+            // Só técnicos existentes e ativos podem receber novas atribuições.
             Tecnico? tecnico = _tecnicos.ObterPorId(idTecnico.Value);
             if (tecnico is null)
             {

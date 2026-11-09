@@ -8,6 +8,7 @@ namespace TechRepair.Repositories;
 /// <summary>Implementacao das operacoes de acesso a dados da entidade Equipamento.</summary>
 public sealed class EquipamentoRepository : RepositorioBase, IEquipamentoRepository
 {
+    // Junta o proprietário e calcula o total de reparações para cada equipamento listado.
     private const string SelectBase = @"
         SELECT e.IdEquipamento, e.IdCliente, e.TipoEquipamento, e.Marca, e.Modelo,
                e.NumeroSerie, e.Descricao, e.DataRegisto,
@@ -18,6 +19,7 @@ public sealed class EquipamentoRepository : RepositorioBase, IEquipamentoReposit
 
     public EquipamentoRepository(DatabaseContext contexto) : base(contexto) { }
 
+    /// <summary>Combina a pesquisa livre e o filtro opcional de proprietário.</summary>
     public List<Equipamento> Listar(string? pesquisa = null, int? clienteId = null)
     {
         string sql = SelectBase;
@@ -26,6 +28,7 @@ public sealed class EquipamentoRepository : RepositorioBase, IEquipamentoReposit
 
         if (!string.IsNullOrWhiteSpace(pesquisa))
         {
+            // Pesquisa os campos identificadores usando um único parâmetro com correspondência parcial.
             condicoes.Add("(e.Marca LIKE @pesquisa OR e.Modelo LIKE @pesquisa" +
                           " OR e.NumeroSerie LIKE @pesquisa OR e.Descricao LIKE @pesquisa" +
                           " OR c.Nome LIKE @pesquisa OR e.TipoEquipamento LIKE @pesquisa)");
@@ -48,12 +51,14 @@ public sealed class EquipamentoRepository : RepositorioBase, IEquipamentoReposit
         return Consultar(sql, Mapear, parametros.ToArray());
     }
 
+    /// <summary>Obtém um equipamento, incluindo nome do cliente e total de reparações.</summary>
     public Equipamento? ObterPorId(int idEquipamento)
     {
         string sql = SelectBase + " WHERE e.IdEquipamento = @id";
         return ConsultarUm(sql, Mapear, ("@id", idEquipamento));
     }
 
+    /// <summary>Insere o equipamento e devolve a chave atribuída pelo SQLite.</summary>
     public int Inserir(Equipamento equipamento)
     {
         const string sql = @"
@@ -75,6 +80,7 @@ public sealed class EquipamentoRepository : RepositorioBase, IEquipamentoReposit
         return Convert.ToInt32(resultado ?? 0);
     }
 
+    /// <summary>Atualiza os dados persistidos do equipamento.</summary>
     public void Atualizar(Equipamento equipamento)
     {
         const string sql = @"
@@ -94,12 +100,14 @@ public sealed class EquipamentoRepository : RepositorioBase, IEquipamentoReposit
             ("@id", equipamento.IdEquipamento));
     }
 
+    /// <summary>Elimina o equipamento indicado, sujeito às restrições de integridade da base de dados.</summary>
     public void Eliminar(int idEquipamento)
     {
         const string sql = "DELETE FROM Equipamentos WHERE IdEquipamento = @id";
         Executar(sql, ("@id", idEquipamento));
     }
 
+    /// <summary>Conta as reparações associadas ao equipamento.</summary>
     public int ContarReparacoes(int idEquipamento)
     {
         const string sql = "SELECT COUNT(*) FROM Reparacoes WHERE IdEquipamento = @id";
@@ -107,6 +115,7 @@ public sealed class EquipamentoRepository : RepositorioBase, IEquipamentoReposit
         return Convert.ToInt32(resultado ?? 0);
     }
 
+    /// <summary>Verifica a unicidade do número de série, podendo excluir o registo em edição.</summary>
     public bool NumeroSerieEmUso(string numeroSerie, int? ignorarEquipamentoId = null)
     {
         if (string.IsNullOrWhiteSpace(numeroSerie)) return false;
@@ -122,6 +131,7 @@ public sealed class EquipamentoRepository : RepositorioBase, IEquipamentoReposit
         return Convert.ToInt32(resultado ?? 0) > 0;
     }
 
+    /// <summary>Converte as colunas de SelectBase num equipamento e nos dados de apresentação.</summary>
     private static Equipamento Mapear(SqliteDataReader leitor) => new()
     {
         IdEquipamento = leitor.GetInt32(0),

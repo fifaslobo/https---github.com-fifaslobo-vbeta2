@@ -13,6 +13,7 @@ public sealed class CartaoIndicador : Panel
 
     public CartaoIndicador()
     {
+        // Configura a superfície de desenho e a altura reservada ao indicador.
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         BackColor = Tema.Branco;
@@ -49,6 +50,7 @@ public sealed class CartaoIndicador : Panel
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        // Compõe a superfície, o contorno e a faixa de destaque antes dos textos do indicador.
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;

@@ -3,6 +3,7 @@ namespace TechRepair.Models;
 /// <summary>Equipamento informatico registado e associado a um cliente.</summary>
 public class Equipamento
 {
+    // Identificação do equipamento e ligação ao respetivo proprietário.
     public int IdEquipamento { get; set; }
     public int IdCliente { get; set; }
     public string TipoEquipamento { get; set; } = string.Empty;
@@ -12,6 +13,7 @@ public class Equipamento
     public string? Descricao { get; set; }
     public DateTime DataRegisto { get; set; }
 
+    // Valores complementares preenchidos pelas consultas para apresentação e resumo.
     /// <summary>Nome do cliente proprietario (resultado de JOIN nas consultas).</summary>
     public string NomeCliente { get; set; } = string.Empty;
 

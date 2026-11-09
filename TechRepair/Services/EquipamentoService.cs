@@ -37,6 +37,7 @@ public sealed class EquipamentoService
         equipamento.NumeroSerie = TextoNormalizado(equipamento.NumeroSerie);
         equipamento.Descricao = TextoNormalizado(equipamento.Descricao);
 
+        // A marca e o tipo são obrigatórios para que o equipamento possa ser identificado nas listagens.
         if (!Validadores.Obrigatorio(equipamento.Marca, "Marca", out string erro))
         {
             return ResultadoOperacao.Falha(erro);
@@ -68,6 +69,7 @@ public sealed class EquipamentoService
 
         if (equipamento.IdEquipamento == 0)
         {
+            // Registos novos recebem a data atual apenas quando não foi indicada uma data.
             if (equipamento.DataRegisto == default) equipamento.DataRegisto = DateTime.Today;
             int id = _equipamentos.Inserir(equipamento);
             return ResultadoOperacao.Ok(
@@ -80,6 +82,7 @@ public sealed class EquipamentoService
             return ResultadoOperacao.Falha("O equipamento que pretende alterar ja nao existe na base de dados.");
         }
 
+        // Ao editar, preserva a data original quando o formulário não a fornece.
         if (equipamento.DataRegisto == default) equipamento.DataRegisto = existente.DataRegisto;
         _equipamentos.Atualizar(equipamento);
         return ResultadoOperacao.Ok(
@@ -96,6 +99,7 @@ public sealed class EquipamentoService
         }
 
         int totalReparacoes = _equipamentos.ContarReparacoes(idEquipamento);
+        // O histórico de reparações impede a remoção silenciosa do equipamento.
         if (totalReparacoes > 0)
         {
             return ResultadoOperacao.Falha(

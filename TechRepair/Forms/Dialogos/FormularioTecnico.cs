@@ -17,6 +17,7 @@ public sealed class FormularioTecnico : FormularioBase
     private readonly TextBox _txtEmail = ConstrutorUi.CampoTexto("Email (opcional)", 380);
     private readonly CheckBox _chkAtivo = new();
 
+    /// <summary>Prepara o formulário para registar um técnico ou alterar os dados de um técnico existente.</summary>
     public FormularioTecnico(ContextoAplicacao contexto, Tecnico? tecnico)
         : base(tecnico is null ? "Novo técnico" : "Alterar técnico",
             tecnico is null ? "Registe um novo técnico da equipa" : $"Técnico nº {tecnico.IdTecnico}",
@@ -29,6 +30,7 @@ public sealed class FormularioTecnico : FormularioBase
         ConstruirRodape();
     }
 
+    /// <summary>Constrói os campos de identificação e estado e carrega os valores atuais.</summary>
     private void ConstruirCorpo()
     {
         var cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(18, 16, 18, 14) };
@@ -66,6 +68,7 @@ public sealed class FormularioTecnico : FormularioBase
         _chkAtivo.Checked = _tecnico.Ativo;
     }
 
+    /// <summary>Dispõe o rótulo e o controlo nas colunas correspondentes da linha.</summary>
     private static void AdicionarLinha(TableLayoutPanel tabela, int linha, Label rotulo, Control controlo)
     {
         rotulo.Dock = DockStyle.Fill;
@@ -77,8 +80,10 @@ public sealed class FormularioTecnico : FormularioBase
         tabela.Controls.Add(controlo, 1, linha);
     }
 
+    /// <summary>Associa os botões do rodapé às ações de guardar e cancelar.</summary>
     private void ConstruirRodape()
     {
+        // Os eventos dos botões encaminham para guardar os dados ou fechar sem os aplicar.
         BotaoTema btnGuardar = BotaoRodape("Guardar", IconeTipo.Guardar);
         btnGuardar.Click += (_, _) => Guardar();
         Rodape.Controls.Add(btnGuardar);
@@ -88,6 +93,7 @@ public sealed class FormularioTecnico : FormularioBase
         Rodape.Controls.Add(btnCancelar);
     }
 
+    /// <summary>Reúne os campos do técnico e delega a validação e gravação no serviço.</summary>
     private void Guardar()
     {
         var tecnico = new Tecnico
@@ -102,6 +108,7 @@ public sealed class FormularioTecnico : FormularioBase
 
         ResultadoOperacao resultado = _servico.Guardar(tecnico);
 
+        // Mantém o formulário aberto para permitir corrigir os dados rejeitados pelo serviço.
         if (!resultado.Sucesso)
         {
             MostrarErro(resultado.Mensagem);

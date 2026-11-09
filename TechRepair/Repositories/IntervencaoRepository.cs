@@ -8,6 +8,7 @@ namespace TechRepair.Repositories;
 /// <summary>Implementacao das operacoes de acesso a dados da entidade Intervencao.</summary>
 public sealed class IntervencaoRepository : RepositorioBase, IIntervencaoRepository
 {
+    // Projeção comum usada pelas consultas de intervenções.
     private const string SelectBase = @"
         SELECT i.IdIntervencao, i.IdReparacao, i.DataIntervencao, i.DescricaoTrabalho,
                i.PecasUtilizadas, i.TempoTrabalhoHoras, i.CustoPecas, i.CustoMaoObra, i.Observacoes
@@ -15,18 +16,21 @@ public sealed class IntervencaoRepository : RepositorioBase, IIntervencaoReposit
 
     public IntervencaoRepository(DatabaseContext contexto) : base(contexto) { }
 
+    /// <summary>Lista as intervenções de uma ordem pela data e pelo identificador.</summary>
     public List<Intervencao> ListarPorReparacao(int idReparacao)
     {
         string sql = SelectBase + " WHERE i.IdReparacao = @id ORDER BY i.DataIntervencao, i.IdIntervencao";
         return Consultar(sql, Mapear, ("@id", idReparacao));
     }
 
+    /// <summary>Obtém uma intervenção pelo identificador.</summary>
     public Intervencao? ObterPorId(int idIntervencao)
     {
         string sql = SelectBase + " WHERE i.IdIntervencao = @id";
         return ConsultarUm(sql, Mapear, ("@id", idIntervencao));
     }
 
+    /// <summary>Insere a intervenção e devolve o identificador gerado.</summary>
     public int Inserir(Intervencao intervencao)
     {
         const string sql = @"
@@ -50,6 +54,7 @@ public sealed class IntervencaoRepository : RepositorioBase, IIntervencaoReposit
         return Convert.ToInt32(resultado ?? 0);
     }
 
+    /// <summary>Atualiza os dados da intervenção sem alterar a reparação a que pertence.</summary>
     public void Atualizar(Intervencao intervencao)
     {
         const string sql = @"
@@ -70,12 +75,14 @@ public sealed class IntervencaoRepository : RepositorioBase, IIntervencaoReposit
             ("@id", intervencao.IdIntervencao));
     }
 
+    /// <summary>Elimina a intervenção indicada.</summary>
     public void Eliminar(int idIntervencao)
     {
         const string sql = "DELETE FROM Intervencoes WHERE IdIntervencao = @id";
         Executar(sql, ("@id", idIntervencao));
     }
 
+    /// <summary>Soma peças e mão de obra, devolvendo zero quando não há intervenções.</summary>
     public decimal CalcularTotalReparacao(int idReparacao)
     {
         const string sql = @"
@@ -86,6 +93,7 @@ public sealed class IntervencaoRepository : RepositorioBase, IIntervencaoReposit
         return ParaDecimal(Escalar(sql, ("@id", idReparacao)));
     }
 
+    /// <summary>Mapeia as colunas de SelectBase para uma intervenção.</summary>
     private static Intervencao Mapear(SqliteDataReader leitor) => new()
     {
         IdIntervencao = leitor.GetInt32(0),

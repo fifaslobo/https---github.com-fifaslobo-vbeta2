@@ -19,6 +19,7 @@ public sealed class FormularioCliente : FormularioBase
     private readonly TextBox _txtMorada = ConstrutorUi.CampoTextoMultilinha(3, 380);
     private readonly Label _rotuloRegisto = new();
 
+    /// <summary>Prepara o formulário para criar um cliente ou editar os dados existentes.</summary>
     public FormularioCliente(ContextoAplicacao contexto, Cliente? cliente)
         : base(cliente is null ? "Novo cliente" : "Alterar cliente",
             cliente is null ? "Preencha os dados do novo cliente" : $"Cliente nº {cliente.IdCliente}",
@@ -32,6 +33,7 @@ public sealed class FormularioCliente : FormularioBase
         ConstruirRodape();
     }
 
+    /// <summary>Cria os campos, apresenta a data de registo e carrega os valores atuais.</summary>
     private void ConstruirCorpo()
     {
         var cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(18, 16, 18, 14) };
@@ -66,15 +68,18 @@ public sealed class FormularioCliente : FormularioBase
         Corpo.Controls.Add(cartao);
 
         // Preenchimento inicial
+        // Os valores opcionais ausentes são apresentados como texto vazio.
         _txtNome.Text = _cliente.Nome;
         _txtNif.Text = _cliente.Nif ?? string.Empty;
         _txtTelefone.Text = _cliente.Telefone ?? string.Empty;
         _txtEmail.Text = _cliente.Email ?? string.Empty;
         _txtMorada.Text = _cliente.Morada ?? string.Empty;
 
+        // Permite confirmar o formulário com Enter quando o foco está no nome.
         _txtNome.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) Guardar(); };
     }
 
+    /// <summary>Dispõe o rótulo e o controlo nas colunas correspondentes da linha.</summary>
     private static void AdicionarLinha(TableLayoutPanel tabela, int linha, Label rotulo, Control controlo)
     {
         rotulo.Dock = DockStyle.Fill;
@@ -86,8 +91,10 @@ public sealed class FormularioCliente : FormularioBase
         tabela.Controls.Add(controlo, 1, linha);
     }
 
+    /// <summary>Associa os botões do rodapé às ações de guardar e cancelar.</summary>
     private void ConstruirRodape()
     {
+        // Os eventos dos botões encaminham para guardar os dados ou fechar sem os aplicar.
         BotaoTema btnGuardar = BotaoRodape("Guardar", IconeTipo.Guardar);
         btnGuardar.Click += (_, _) => Guardar();
         Rodape.Controls.Add(btnGuardar);
@@ -97,6 +104,7 @@ public sealed class FormularioCliente : FormularioBase
         Rodape.Controls.Add(btnCancelar);
     }
 
+    /// <summary>Reúne os valores introduzidos, pede ao serviço que valide e guarde e fecha apenas em caso de sucesso.</summary>
     private void Guardar()
     {
         var cliente = new Cliente
@@ -112,6 +120,7 @@ public sealed class FormularioCliente : FormularioBase
 
         ResultadoOperacao resultado = _servico.Guardar(cliente);
 
+        // Mantém o formulário aberto para permitir corrigir os dados quando o serviço rejeita a operação.
         if (!resultado.Sucesso)
         {
             MostrarErro(resultado.Mensagem);

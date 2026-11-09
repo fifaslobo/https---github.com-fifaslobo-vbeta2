@@ -11,6 +11,7 @@ public sealed class DashboardRepository : RepositorioBase, IDashboardRepository
 
     public IndicadoresPainel ObterIndicadores()
     {
+        // Calcula contagens independentes por entidade e por grupo de estados operacionais.
         var indicadores = new IndicadoresPainel
         {
             TotalClientes = Contar("SELECT COUNT(*) FROM Clientes"),
@@ -28,6 +29,7 @@ public sealed class DashboardRepository : RepositorioBase, IDashboardRepository
                 "SELECT COUNT(*) FROM Reparacoes WHERE Estado = 'Entregue ao cliente'")
         };
 
+        // Os custos são somados a partir das intervenções, a única origem dos valores faturáveis.
         indicadores.ValorTotalReparacoes = ParaDecimal(Escalar(
             "SELECT COALESCE(SUM(CustoPecas + CustoMaoObra), 0) FROM Intervencoes"));
 
@@ -42,6 +44,7 @@ public sealed class DashboardRepository : RepositorioBase, IDashboardRepository
 
     public List<Reparacao> ObterReparacoesRecentes(int quantidade)
     {
+        // Um limite não positivo usa o valor predefinido para evitar uma listagem vazia acidental.
         if (quantidade <= 0) quantidade = 5;
 
         const string sql = @"
@@ -67,12 +70,14 @@ public sealed class DashboardRepository : RepositorioBase, IDashboardRepository
         return Consultar(sql, Mapear, ("@limite", quantidade));
     }
 
+    /// <summary>Executa uma consulta de contagem e converte o resultado para inteiro.</summary>
     private int Contar(string sql)
     {
         object? resultado = Escalar(sql);
         return Convert.ToInt32(resultado ?? 0);
     }
 
+    /// <summary>Converte a projeção da consulta de reparações recentes no modelo de domínio.</summary>
     private static Reparacao Mapear(SqliteDataReader leitor) => new()
     {
         IdReparacao = leitor.GetInt32(0),

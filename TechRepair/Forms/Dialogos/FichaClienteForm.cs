@@ -15,6 +15,7 @@ public sealed class FichaClienteForm : Form
     private readonly Label _rotuloNome = ConstrutorUi.Rotulo(string.Empty, 13f, true, Tema.AzulEscuro);
     private readonly Label _rotuloResumo = new();
 
+    /// <summary>Inicializa a ficha e carrega os dados do cliente, equipamentos e reparações associados.</summary>
     public FichaClienteForm(ContextoAplicacao contexto, int idCliente)
     {
         _contexto = contexto;
@@ -34,6 +35,7 @@ public sealed class FichaClienteForm : Form
         CarregarDados();
     }
 
+    /// <summary>Constrói o cabeçalho, as separadores de dados e o botão de fecho da ficha.</summary>
     private void ConstruirInterface()
     {
         var raiz = new TableLayoutPanel
@@ -126,6 +128,7 @@ public sealed class FichaClienteForm : Form
             BackColor = Tema.Branco,
             Padding = new Padding(20, 10, 20, 10)
         };
+        // O evento de fecho termina a consulta sem alterar os dados do cliente.
         var botaoFechar = BotaoTema.Secundario("Fechar", IconeTipo.Fechar);
         botaoFechar.Size = new Size(120, 34);
         botaoFechar.Dock = DockStyle.Right;
@@ -136,6 +139,7 @@ public sealed class FichaClienteForm : Form
         Controls.Add(raiz);
     }
 
+    /// <summary>Obtém a ficha completa e atualiza o resumo e as grelhas de equipamentos e reparações.</summary>
     private void CarregarDados()
     {
         ClienteDetalhe ficha = _contexto.Clientes.ObterFicha(_idCliente);
@@ -173,6 +177,7 @@ public sealed class FichaClienteForm : Form
         }
     }
 
+    /// <summary>Formata os contactos disponíveis do cliente, omitindo os campos sem valor.</summary>
     private static string ClienteTexto(Cliente cliente)
     {
         var partes = new List<string>();

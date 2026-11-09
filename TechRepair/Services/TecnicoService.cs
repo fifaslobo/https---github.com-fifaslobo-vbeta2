@@ -33,6 +33,7 @@ public sealed class TecnicoService
         tecnico.Telefone = TextoNormalizado(tecnico.Telefone);
         tecnico.Email = TextoNormalizado(tecnico.Email);
 
+        // Valida os dados de contacto antes de distinguir entre criação e atualização.
         if (!Validadores.Obrigatorio(tecnico.Nome, "Nome", out string erro)) return ResultadoOperacao.Falha(erro);
         if (!Validadores.Email(tecnico.Email, "Email", out erro)) return ResultadoOperacao.Falha(erro);
         if (!Validadores.Telefone(tecnico.Telefone, "Telefone", out erro)) return ResultadoOperacao.Falha(erro);
@@ -85,6 +86,7 @@ public sealed class TecnicoService
         }
 
         int totalReparacoes = _tecnicos.ContarReparacoes(idTecnico);
+        // A existência de atribuições bloqueia a eliminação; a desativação preserva o histórico.
         if (totalReparacoes > 0)
         {
             return ResultadoOperacao.Falha(

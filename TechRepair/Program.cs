@@ -12,6 +12,7 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        // Prepara o ambiente gráfico e a tipografia antes de criar qualquer janela.
         Application.SetHighDpiMode(HighDpiMode.SystemAware);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -30,6 +31,7 @@ internal static class Program
 
         try
         {
+            // Resolve o ficheiro persistente, garante o esquema e injeta os serviços na janela principal.
             var baseDados = new DatabaseContext(DbInitializer.ResolveDatabasePath());
             DbInitializer.Inicializar(baseDados);
 
@@ -39,6 +41,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
+            // Apresenta a falha de arranque e indica ao utilizador a causa operacional mais provável.
             Ui.TratarExcecaoGlobal(ex);
             MessageBox.Show(
                 "A aplicação não foi able de ser iniciada.\n\n" +

@@ -1,44 +1,55 @@
 ﻿/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
 for details on configuring this project to bundle and minify static web assets. */
 
+/* Mantém o nome da aplicação numa só linha e centraliza-o na barra de navegação. */
 a.navbar-brand {
   white-space: normal;
+
   text-align: center;
   word-break: break-all;
 }
 
+/* Define a cor padrão dos links. */
 a {
   color: #0077cc;
 }
 
+/* Estiliza os botões principais com texto claro, fundo azul e contorno correspondente. */
 .btn-primary {
   color: #fff;
   background-color: #1b6ec2;
   border-color: #1861ac;
 }
 
+/* Aplica o realce azul ao link ativo ou visível dentro dos grupos de navegação em formato de pílula. */
 .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
   color: #fff;
   background-color: #1b6ec2;
   border-color: #1861ac;
 }
 
+/* Desenha uma linha fina na parte superior do elemento. */
 .border-top {
   border-top: 1px solid #e5e5e5;
 }
+
+/* Desenha uma linha fina na parte inferior do elemento. */
 .border-bottom {
   border-bottom: 1px solid #e5e5e5;
 }
 
+/* Adiciona uma sombra subtil ao elemento. */
 .box-shadow {
   box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
 }
 
+/* Ajusta o tamanho do texto dos botões de aceitação de políticas e herda a altura de linha. */
 button.accept-policy {
   font-size: 1rem;
   line-height: inherit;
 }
 
+/* Fixa o rodapé junto à base, ocupando toda a largura e mantendo o seu conteúdo numa linha. */
 .footer {
   position: absolute;
   bottom: 0;

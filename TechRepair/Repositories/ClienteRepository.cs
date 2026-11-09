@@ -8,6 +8,7 @@ namespace TechRepair.Repositories;
 /// <summary>Implementacao das operacoes de acesso a dados da entidade Cliente.</summary>
 public sealed class ClienteRepository : RepositorioBase, IClienteRepository
 {
+    // As subconsultas acrescentam os totais dependentes sem multiplicar linhas do cliente.
     private const string SelectBase = @"
         SELECT c.IdCliente, c.Nome, c.NIF, c.Telefone, c.Email, c.Morada, c.DataRegisto,
                (SELECT COUNT(*) FROM Equipamentos e WHERE e.IdCliente = c.IdCliente) AS TotalEquipamentos,
@@ -18,6 +19,7 @@ public sealed class ClienteRepository : RepositorioBase, IClienteRepository
 
     public ClienteRepository(DatabaseContext contexto) : base(contexto) { }
 
+    /// <summary>Pesquisa os campos de contacto e devolve os clientes por ordem de nome.</summary>
     public List<Cliente> Listar(string? pesquisa = null)
     {
         string sql = SelectBase;
@@ -25,6 +27,7 @@ public sealed class ClienteRepository : RepositorioBase, IClienteRepository
 
         if (!string.IsNullOrWhiteSpace(pesquisa))
         {
+            // O mesmo parâmetro é aplicado aos campos pesquisáveis, sem concatenar texto na instrução SQL.
             sql += " WHERE c.Nome LIKE @pesquisa OR c.NIF LIKE @pesquisa" +
                    " OR c.Telefone LIKE @pesquisa OR c.Email LIKE @pesquisa OR c.Morada LIKE @pesquisa";
             parametros.Add(("@pesquisa", $"%{pesquisa.Trim()}%"));
@@ -35,12 +38,14 @@ public sealed class ClienteRepository : RepositorioBase, IClienteRepository
         return Consultar(sql, Mapear, parametros.ToArray());
     }
 
+    /// <summary>Obtém o cliente e os totais associados através da consulta comum.</summary>
     public Cliente? ObterPorId(int idCliente)
     {
         string sql = SelectBase + " WHERE c.IdCliente = @id";
         return ConsultarUm(sql, Mapear, ("@id", idCliente));
     }
 
+    /// <summary>Insere os dados do cliente e devolve o identificador gerado pelo SQLite.</summary>
     public int Inserir(Cliente cliente)
     {
         const string sql = @"
@@ -61,6 +66,7 @@ public sealed class ClienteRepository : RepositorioBase, IClienteRepository
         return Convert.ToInt32(resultado ?? 0);
     }
 
+    /// <summary>Atualiza os campos persistidos do cliente identificado.</summary>
     public void Atualizar(Cliente cliente)
     {
         const string sql = @"
@@ -79,12 +85,14 @@ public sealed class ClienteRepository : RepositorioBase, IClienteRepository
             ("@id", cliente.IdCliente));
     }
 
+    /// <summary>Solicita a eliminação; as restrições da base de dados protegem registos dependentes.</summary>
     public void Eliminar(int idCliente)
     {
         const string sql = "DELETE FROM Clientes WHERE IdCliente = @id";
         Executar(sql, ("@id", idCliente));
     }
 
+    /// <summary>Conta os equipamentos que pertencem ao cliente.</summary>
     public int ContarEquipamentos(int idCliente)
     {
         const string sql = "SELECT COUNT(*) FROM Equipamentos WHERE IdCliente = @id";
@@ -92,6 +100,7 @@ public sealed class ClienteRepository : RepositorioBase, IClienteRepository
         return Convert.ToInt32(resultado ?? 0);
     }
 
+    /// <summary>Conta as reparações do cliente através da relação com os equipamentos.</summary>
     public int ContarReparacoes(int idCliente)
     {
         const string sql = @"
@@ -103,6 +112,7 @@ public sealed class ClienteRepository : RepositorioBase, IClienteRepository
         return Convert.ToInt32(resultado ?? 0);
     }
 
+    /// <summary>Mapeia as colunas de SelectBase para os dados do cliente e os respetivos totais.</summary>
     private static Cliente Mapear(SqliteDataReader leitor) => new()
     {
         IdCliente = leitor.GetInt32(0),

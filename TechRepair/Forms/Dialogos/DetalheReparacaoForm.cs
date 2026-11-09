@@ -27,6 +27,7 @@ public sealed class DetalheReparacaoForm : Form
     private readonly BotaoTema _btnAlterarEstado = new();
     private readonly BotaoTema _btnEliminarReparacao = new();
 
+    /// <summary>Abre o detalhe editável de uma reparação e carrega os dados persistidos.</summary>
     public DetalheReparacaoForm(ContextoAplicacao contexto, Reparacao reparacao)
     {
         _contexto = contexto;
@@ -40,6 +41,7 @@ public sealed class DetalheReparacaoForm : Form
         CarregarDados();
     }
 
+    /// <summary>Abre uma listagem de reparações apenas para consulta, sem ações de alteração.</summary>
     public DetalheReparacaoForm(ContextoAplicacao contexto, string titulo, List<Reparacao> reparacoes)
     {
         _contexto = contexto;
@@ -53,6 +55,7 @@ public sealed class DetalheReparacaoForm : Form
         CarregarDados(reparacoes);
     }
 
+    /// <summary>Constrói o cabeçalho, a grelha e as ações disponíveis para cada modo da janela.</summary>
     private void ConstruirInterface()
     {
         StartPosition = FormStartPosition.CenterParent;
@@ -120,6 +123,7 @@ public sealed class DetalheReparacaoForm : Form
         ConstrutorUi.Coluna(_grelhaIntervencoes, "customao", "Mão de obra", 85, DataGridViewContentAlignment.MiddleRight);
         ConstrutorUi.Coluna(_grelhaIntervencoes, "custo", "Custo total", 90, DataGridViewContentAlignment.MiddleRight);
         _grelhaIntervencoes.Dock = DockStyle.Fill;
+        // O duplo clique numa linha válida abre a edição da intervenção selecionada.
         _grelhaIntervencoes.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) EditarIntervencao(); };
         cartao.Controls.Add(_grelhaIntervencoes);
         raiz.Controls.Add(cartao, 0, 2);
@@ -192,10 +196,13 @@ public sealed class DetalheReparacaoForm : Form
         Controls.Add(raiz);
     }
 
+    /// <summary>Atualiza os dados do registo individual atualmente apresentado.</summary>
     private void CarregarDados() => CarregarDados(null);
 
+    /// <summary>Carrega a listagem em modo de consulta ou os dados, intervenções e total da reparação em edição.</summary>
     private void CarregarDados(List<Reparacao>? lista)
     {
+        // No modo de consulta a grelha passa a representar reparações e todas as ações de edição são ocultadas.
         if (_somenteConsulta)
         {
             _rotuloCabecalho.Text = _titulo;
@@ -235,6 +242,7 @@ public sealed class DetalheReparacaoForm : Form
 
         if (_reparacao is null) return;
 
+        // Atualiza o objeto a partir da origem de dados e fecha a janela se o registo já tiver sido removido.
         Reparacao? atualizada = _contexto.Reparacoes.Obter(_reparacao.IdReparacao);
         if (atualizada is null)
         {
@@ -272,6 +280,7 @@ public sealed class DetalheReparacaoForm : Form
                            $"({intervencoes.Count} intervenção(ões))";
     }
 
+    /// <summary>Resolve a linha selecionada para a intervenção correspondente, validando o índice da grelha.</summary>
     private Intervencao? IntervencaoSelecionada()
     {
         if (_grelhaIntervencoes.SelectedRows.Count == 0) return null;
@@ -283,6 +292,7 @@ public sealed class DetalheReparacaoForm : Form
         return intervencoes[indice];
     }
 
+    /// <summary>Abre o formulário de criação e recarrega o detalhe após uma gravação bem-sucedida.</summary>
     private void NovaIntervencao()
     {
         if (_reparacao is null) return;
@@ -294,6 +304,7 @@ public sealed class DetalheReparacaoForm : Form
         }
     }
 
+    /// <summary>Abre a intervenção selecionada para edição e atualiza o detalhe após a confirmação.</summary>
     private void EditarIntervencao()
     {
         if (_reparacao is null) return;
@@ -312,6 +323,7 @@ public sealed class DetalheReparacaoForm : Form
         }
     }
 
+    /// <summary>Confirma a eliminação da intervenção e recarrega o total atualizado da reparação.</summary>
     private void EliminarIntervencao()
     {
         if (_reparacao is null) return;
@@ -344,6 +356,7 @@ public sealed class DetalheReparacaoForm : Form
         }
     }
 
+    /// <summary>Solicita um novo estado e aplica-o apenas depois da confirmação do diálogo.</summary>
     private void AlterarEstado()
     {
         if (_reparacao is null) return;
@@ -363,6 +376,7 @@ public sealed class DetalheReparacaoForm : Form
         }
     }
 
+    /// <summary>Confirma a eliminação da reparação e fecha a janela quando a operação é concluída.</summary>
     private void EliminarReparacao()
     {
         if (_reparacao is null) return;

@@ -14,6 +14,7 @@ public sealed class HistoricoEquipamentoForm : Form
     private readonly Label _rotuloDetalhes = new();
     private readonly Label _rotuloTotal = new();
 
+    /// <summary>Inicializa a janela de consulta e apresenta os detalhes e o histórico do equipamento.</summary>
     public HistoricoEquipamentoForm(ContextoAplicacao contexto, Equipamento equipamento)
     {
         _contexto = contexto;
@@ -33,6 +34,7 @@ public sealed class HistoricoEquipamentoForm : Form
         CarregarDados();
     }
 
+    /// <summary>Constrói o painel de detalhes, a grelha do histórico e o rodapé da janela.</summary>
     private void ConstruirInterface()
     {
         var raiz = new TableLayoutPanel
@@ -78,6 +80,7 @@ public sealed class HistoricoEquipamentoForm : Form
 
         // ---- Rodape ----
         var rodape = new Panel { Dock = DockStyle.Fill, BackColor = Tema.Branco, Padding = new Padding(20, 10, 20, 10) };
+        // O evento de fecho termina a consulta do histórico sem alterar o equipamento.
         var botaoFechar = BotaoTema.Secundario("Fechar", IconeTipo.Fechar);
         botaoFechar.Size = new Size(120, 34);
         botaoFechar.Dock = DockStyle.Right;
@@ -96,6 +99,7 @@ public sealed class HistoricoEquipamentoForm : Form
         Controls.Add(raiz);
     }
 
+    /// <summary>Atualiza os dados do equipamento e apresenta as reparações e o respetivo valor acumulado.</summary>
     private void CarregarDados()
     {
         Equipamento? equipamento = _contexto.Equipamentos.Obter(_equipamento.IdEquipamento) ?? _equipamento;

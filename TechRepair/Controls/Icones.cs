@@ -30,6 +30,7 @@ public static class Icones
     /// <summary>Desenha o icone centrado na area indicada.</summary>
     public static void Desenhar(Graphics g, IconeTipo tipo, RectangleF area, Color cor)
     {
+        // Ajusta a área ao menor lado para manter o ícone centrado e proporcional.
         float s = Math.Min(area.Width, area.Height);
         if (s <= 0) return;
 
@@ -52,6 +53,7 @@ public static class Icones
             => g.DrawLine(linha, X(ox1), Y(oy1), X(ox2), Y(oy2));
         void Poligono(params PointF[] pontos) => g.FillPolygon(pincel, pontos);
 
+        // Cada opção desenha a forma correspondente usando as coordenadas normalizadas.
         switch (tipo)
         {
             case IconeTipo.Painel:
@@ -162,6 +164,7 @@ public static class Icones
 
     private static void DesenharQuadrados(Graphics g, SolidBrush pincel, float x, float y, float s)
     {
+        // Divide o símbolo do painel em quatro blocos com espaçamento uniforme.
         float metade = s * 0.44f;
         float intervalo = s * 0.12f;
         g.FillRectangle(pincel, x, y, metade, metade);

@@ -3,6 +3,7 @@ namespace TechRepair.Models;
 /// <summary>Cliente da empresa.</summary>
 public class Cliente
 {
+    // Dados persistidos de identificação, contacto e registo do cliente.
     public int IdCliente { get; set; }
     public string Nome { get; set; } = string.Empty;
     public string? Nif { get; set; }

@@ -322,3 +322,9 @@ E:\raylib\gestao\vbeta2\TechRepair\bin\Debug\sidebar-navigation-check\runtimes\o
 E:\raylib\gestao\vbeta2\TechRepair\bin\Debug\sidebar-navigation-check\runtimes\win-arm64\native\e_sqlite3.dll
 E:\raylib\gestao\vbeta2\TechRepair\bin\Debug\sidebar-navigation-check\runtimes\win-x64\native\e_sqlite3.dll
 E:\raylib\gestao\vbeta2\TechRepair\bin\Debug\sidebar-navigation-check\runtimes\win-x86\native\e_sqlite3.dll
+E:\raylib\gestao\vbeta2\TechRepair\obj\Debug\net10.0-windows\TechRepair.sourcelink.json
+C:\Users\local_34241\Temp\TechRepair-validation\bin\TechRepair.exe
+C:\Users\local_34241\Temp\TechRepair-validation\bin\TechRepair.deps.json
+C:\Users\local_34241\Temp\TechRepair-validation\bin\TechRepair.runtimeconfig.json
+C:\Users\local_34241\Temp\TechRepair-validation\bin\TechRepair.dll
+C:\Users\local_34241\Temp\TechRepair-validation\bin\TechRepair.pdb

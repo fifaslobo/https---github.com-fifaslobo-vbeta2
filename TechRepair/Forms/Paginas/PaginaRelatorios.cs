@@ -25,6 +25,7 @@ public sealed class PaginaRelatorios : PaginaBase
 
     private List<Reparacao> _resultados = new();
 
+    /// <summary>Constrói as separadores de consulta e resumo e configura as grelhas de resultados.</summary>
     public PaginaRelatorios()
     {
         Dock = DockStyle.Fill;
@@ -59,6 +60,7 @@ public sealed class PaginaRelatorios : PaginaBase
     public override string Titulo => "Consultas e relatórios";
     public override string Subtitulo => "Filtros combináveis, resumos por estado, técnico e cliente";
 
+    /// <summary>Atualiza as opções de filtro, a consulta corrente e os resumos agregados.</summary>
     public override void Recarregar()
     {
         CarregarListasFiltro();
@@ -70,6 +72,7 @@ public sealed class PaginaRelatorios : PaginaBase
     // Aba de consultas
     // ------------------------------------------------------------------
 
+    /// <summary>Constrói a separador de pesquisa filtrada, resultados e ações de exportação.</summary>
     private TabPage construirAbaConsultas()
     {
         var aba = new TabPage("Consultas de reparações")
@@ -114,6 +117,7 @@ public sealed class PaginaRelatorios : PaginaBase
         _cmbTecnico.DropDownStyle = ComboBoxStyle.DropDownList;
         _cmbCliente.DropDownStyle = ComboBoxStyle.DropDownList;
 
+        // Os eventos dos controlos de filtro executam novamente a consulta com os critérios atuais.
         _dtpDe.ShowCheckBox = true;
         _dtpDe.Checked = false;
         _dtpDe.ValueChanged += (_, _) => ExecutarConsulta();
@@ -143,6 +147,7 @@ public sealed class PaginaRelatorios : PaginaBase
         ConstrutorUi.Coluna(_grelha, "intervencoes", "Interv.", 55, DataGridViewContentAlignment.MiddleCenter);
         ConstrutorUi.Coluna(_grelha, "total", "Valor total", 90, DataGridViewContentAlignment.MiddleRight);
         _grelha.Dock = DockStyle.Fill;
+        // O duplo clique abre o detalhe apenas para uma linha com índice válido nos resultados atuais.
         _grelha.CellDoubleClick += (_, e) =>
         {
             if (e.RowIndex < 0) return;
@@ -203,6 +208,7 @@ public sealed class PaginaRelatorios : PaginaBase
     // Aba de resumo
     // ------------------------------------------------------------------
 
+    /// <summary>Constrói as tabelas agregadas por estado, técnico e cliente.</summary>
     private TabPage construirAbaResumo()
     {
         var aba = new TabPage("Resumos e totais")
@@ -253,6 +259,7 @@ public sealed class PaginaRelatorios : PaginaBase
         return aba;
     }
 
+    /// <summary>Envolve uma grelha num cartão identificado pelo respetivo título.</summary>
     private static Control CartaoTabela(string titulo, DataGridView grelha)
     {
         var cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(12, 10, 12, 10), Margin = new Padding(4) };
@@ -271,6 +278,7 @@ public sealed class PaginaRelatorios : PaginaBase
     // Dados
     // ------------------------------------------------------------------
 
+    /// <summary>Agrupa visualmente um controlo de filtro com o respetivo rótulo.</summary>
     private static Control CaixaFiltro(string rotulo, Control controlo)
     {
         var painel = new FlowLayoutPanel
@@ -293,6 +301,7 @@ public sealed class PaginaRelatorios : PaginaBase
         return painel;
     }
 
+    /// <summary>Agrupa visualmente um seletor de data com o respetivo rótulo.</summary>
     private static Control CaixaData(string rotulo, DateTimePicker controlo)
     {
         var painel = new FlowLayoutPanel
@@ -313,6 +322,7 @@ public sealed class PaginaRelatorios : PaginaBase
         return painel;
     }
 
+    /// <summary>Atualiza as opções de técnicos e clientes preservando as seleções ainda disponíveis.</summary>
     private void CarregarListasFiltro()
     {
         int tecnicoSelecionado = _cmbTecnico.SelectedItem is Tecnico tecnico ? tecnico.IdTecnico : 0;
@@ -337,8 +347,10 @@ public sealed class PaginaRelatorios : PaginaBase
         _cmbCliente.SelectedIndex = indiceCliente >= 0 ? indiceCliente : 0;
     }
 
+    /// <summary>Converte os filtros selecionados em critérios, consulta e apresenta os resultados e o seu total.</summary>
     private void ExecutarConsulta()
     {
+        // Critérios não selecionados são representados por nulo para manter a consulta sem essa restrição.
         var filtro = new FiltroReparacao
         {
             Texto = string.IsNullOrWhiteSpace(_pesquisa.TextoPesquisa) ? null : _pesquisa.TextoPesquisa,
@@ -379,6 +391,7 @@ public sealed class PaginaRelatorios : PaginaBase
         _rotuloTotal.Text = $"Valor total do filtro: {Formatacao.Dinheiro(_resultados.Sum(r => r.CustoTotal))}";
     }
 
+    /// <summary>Carrega as agregações por estado, técnico e cliente e apresenta o valor global.</summary>
     private void CarregarResumo()
     {
         List<ContagemPorEstado> estados = Contexto.Relatorios.ContagemPorEstado();
@@ -408,6 +421,7 @@ public sealed class PaginaRelatorios : PaginaBase
         _rotuloResumo.Text = $"Valor total de todas as reparações: {Formatacao.Dinheiro(total)}";
     }
 
+    /// <summary>Repõe os critérios para os valores genéricos e executa novamente a consulta sem restrições.</summary>
     private void LimparFiltros()
     {
         _pesquisa.Campo.Text = string.Empty;
@@ -418,8 +432,10 @@ public sealed class PaginaRelatorios : PaginaBase
         ExecutarConsulta();
     }
 
+    /// <summary>Exporta os resultados da consulta atual e apresenta uma mensagem em caso de falha.</summary>
     private void ExportarCsv()
     {
+        // Evita criar um ficheiro vazio quando não existem resultados para exportar.
         if (_resultados.Count == 0)
         {
             Ui.Aviso("Não existem reparações para exportar com os filtros aplicados.", "Exportar CSV");

@@ -19,6 +19,7 @@ public enum EstadoReparacao
 /// </summary>
 public static class EstadoReparacaoHelper
 {
+    // Mantém a ordem do fluxo e os textos usados também na persistência SQLite.
     private static readonly (EstadoReparacao Estado, string Texto)[] TodosEstados =
     {
         (EstadoReparacao.AguardarDiagnostico, "A aguardar diagnóstico"),
@@ -46,6 +47,7 @@ public static class EstadoReparacaoHelper
     {
         if (!string.IsNullOrWhiteSpace(texto))
         {
+            // A normalização permite ler valores equivalentes apesar de diferenças de acentuação ou espaços.
             string normalizado = Normalizar(texto);
             foreach (var item in TodosEstados)
             {
@@ -66,6 +68,7 @@ public static class EstadoReparacaoHelper
     /// <summary>Remove acentos, pontuacao e espacos para comparar textos de forma tolerante.</summary>
     public static string Normalizar(string valor)
     {
+        // Decompõe os caracteres para poder remover marcas diacríticas sem perder as letras-base.
         var decomposed = valor.Trim().ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
         var sb = new System.Text.StringBuilder(decomposed.Length);
         foreach (char c in decomposed)

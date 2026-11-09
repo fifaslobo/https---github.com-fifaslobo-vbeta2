@@ -10,6 +10,7 @@ public sealed class RelatorioRepository : RepositorioBase, IRelatorioRepository
 {
     public RelatorioRepository(DatabaseContext contexto) : base(contexto) { }
 
+    /// <summary>Agrega quantidade e custos por estado e inclui também estados sem registos.</summary>
     public List<ContagemPorEstado> ListarContagemPorEstado()
     {
         const string sql = @"
@@ -27,6 +28,7 @@ public sealed class RelatorioRepository : RepositorioBase, IRelatorioRepository
 
         var resultado = new List<ContagemPorEstado>();
 
+        // DISTINCT evita contar a mesma reparação várias vezes por existir mais do que uma intervenção.
         // Garante que todos os estados obrigatorios aparecem, mesmo sem dados.
         foreach ((EstadoReparacao estado, string texto) in EstadoReparacaoHelper.Todos)
         {
@@ -44,6 +46,7 @@ public sealed class RelatorioRepository : RepositorioBase, IRelatorioRepository
         return resultado;
     }
 
+    /// <summary>Agrega quantidade e custo das reparações atribuídas a cada técnico.</summary>
     public List<(int IdTecnico, string Nome, int Reparacoes, decimal Valor)> ListarValorPorTecnico()
     {
         const string sql = @"
@@ -63,6 +66,7 @@ public sealed class RelatorioRepository : RepositorioBase, IRelatorioRepository
             ParaDecimal(leitor.GetValue(3))));
     }
 
+    /// <summary>Agrega equipamentos, reparações e custos por cliente.</summary>
     public List<(int IdCliente, string Nome, int Equipamentos, int Reparacoes, decimal Valor)> ListarValorPorCliente()
     {
         const string sql = @"
@@ -85,6 +89,7 @@ public sealed class RelatorioRepository : RepositorioBase, IRelatorioRepository
             ParaDecimal(leitor.GetValue(4))));
     }
 
+    /// <summary>Soma os custos das intervenções das reparações dentro dos limites de data indicados.</summary>
     public decimal CalcularValorTotal(DateTime? dataDe, DateTime? dataAte)
     {
         const string sql = @"

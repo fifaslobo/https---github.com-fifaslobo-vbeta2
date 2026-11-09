@@ -17,6 +17,7 @@ public sealed class PaginaBaseDados : PaginaBase
     private readonly TextBox _txtSchema = new();
     private readonly Label _rotuloEstado = new();
 
+    /// <summary>Constrói os controlos de informação, estrutura e manutenção da base de dados.</summary>
     public PaginaBaseDados()
     {
         Dock = DockStyle.Fill;
@@ -35,6 +36,7 @@ public sealed class PaginaBaseDados : PaginaBase
         raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 30f));
 
         // ---- Botoes ----
+        // Cada clique inicia uma operação de manutenção ou atualiza as informações apresentadas.
         BotaoTema btnDemo = BotaoTema.Primario("Inserir dados de demonstração", IconeTipo.Adicionar);
         btnDemo.Size = new Size(235, 34);
         btnDemo.Click += (_, _) => InserirDemo();
@@ -117,8 +119,10 @@ public sealed class PaginaBaseDados : PaginaBase
     public override string Titulo => "Base de dados";
     public override string Subtitulo => "Manutenção e informações do ficheiro SQLite da aplicação";
 
+    /// <summary>Atualiza as informações apresentadas sempre que a página volta a ser carregada.</summary>
     public override void Recarregar() => CarregarInformacoes();
 
+    /// <summary>Cria o título visual usado nos cartões informativos desta página.</summary>
     private static Label TituloCartao(string texto)
     {
         Label rotulo = ConstrutorUi.Rotulo(texto, 10.5f, true, Tema.AzulEscuro);
@@ -127,6 +131,7 @@ public sealed class PaginaBaseDados : PaginaBase
         return rotulo;
     }
 
+    /// <summary>Consulta o caminho, dimensão, tabelas e indicadores e apresenta também o esquema SQL.</summary>
     private void CarregarInformacoes()
     {
         string caminho = Contexto.BaseDados.DatabasePath;
@@ -161,6 +166,7 @@ public sealed class PaginaBaseDados : PaginaBase
         _rotuloEstado.Text = $"Informações atualizadas em {DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss", Formatacao.Cultura)}";
     }
 
+    /// <summary>Pede confirmação antes de inserir os dados de demonstração e atualiza a aplicação em caso de sucesso.</summary>
     private void InserirDemo()
     {
         if (!Ui.Confirmar(
@@ -185,8 +191,10 @@ public sealed class PaginaBaseDados : PaginaBase
         }
     }
 
+    /// <summary>Executa as verificações de integridade SQLite e comunica os resultados ou eventuais erros.</summary>
     private void VerificarIntegridade()
     {
+        // As duas verificações distinguem problemas estruturais de violações de chaves estrangeiras.
         try
         {
             using SqliteConnection ligacao = Contexto.BaseDados.OpenConnection();
@@ -217,6 +225,7 @@ public sealed class PaginaBaseDados : PaginaBase
         }
     }
 
+    /// <summary>Executa uma consulta escalar e devolve o resultado como texto legível.</summary>
     private static string ConsultarTexto(SqliteConnection ligacao, string sql)
     {
         using SqliteCommand comando = ligacao.CreateCommand();
@@ -225,6 +234,7 @@ public sealed class PaginaBaseDados : PaginaBase
         return resultado?.ToString() ?? "(sem resultado)";
     }
 
+    /// <summary>Executa uma consulta com várias linhas e formata cada campo do resultado.</summary>
     private static List<string> ConsultarTextos(SqliteConnection ligacao, string sql)
     {
         var resultados = new List<string>();

@@ -43,6 +43,7 @@ public sealed class RelatorioService
         };
 
         var linhas = new List<string[]>(reparacoes.Count);
+        // Cada linha segue a mesma ordem dos cabeçalhos e formata datas e valores para exportação.
         foreach (Reparacao reparacao in reparacoes)
         {
             linhas.Add(new[]
@@ -70,6 +71,7 @@ public sealed class RelatorioService
         var cabecalhos = new[] { "Estado", "Nº Reparações", "Valor Total (EUR)" };
 
         var linhas = new List<string[]>(contagens.Count);
+        // Converte cada agregado numa linha simples antes de delegar a escrita CSV.
         foreach (ContagemPorEstado contagem in contagens)
         {
             linhas.Add(new[]

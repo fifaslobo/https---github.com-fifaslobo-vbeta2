@@ -3,6 +3,7 @@ namespace TechRepair.Models;
 /// <summary>
 /// Filtro combinado utilizado na listagem de reparacoes e no modulo de relatorios.
 /// Todos os criterios sao opcionais e podem ser combinados entre si.
+/// Cada propriedade representa um criterio independente que pode ser aplicado em conjunto com os restantes.
 /// </summary>
 public class FiltroReparacao
 {
@@ -28,11 +29,13 @@ public class FiltroReparacao
     public int? EquipamentoId { get; set; }
 
     /// <summary>Indica se existe pelo menos um criterio definido.</summary>
+    /// <remarks>Os criterios combinam-se; texto nulo, vazio ou composto apenas por espaços não conta como filtro.</remarks>
     public bool TemFiltros =>
         !string.IsNullOrWhiteSpace(Texto) || ClienteId.HasValue || TecnicoId.HasValue ||
         Estado.HasValue || DataDe.HasValue || DataAte.HasValue || EquipamentoId.HasValue;
 
     /// <summary>Limpa todos os criterios.</summary>
+    /// <remarks>Repõe as propriedades do filtro nos respectivos valores por omissão para permitir uma nova pesquisa sem critérios anteriores.</remarks>
     public void Limpar()
     {
         Texto = null;

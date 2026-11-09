@@ -8,6 +8,7 @@ namespace TechRepair.Helpers;
 /// </summary>
 public static partial class Validadores
 {
+    // As expressões geradas em compilação validam os formatos simples de email e telefone.
     [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", RegexOptions.CultureInvariant)]
     private static partial Regex RegexEmail();
 
@@ -69,6 +70,7 @@ public static partial class Validadores
         }
 
         int[] pesos = { 9, 8, 7, 6, 5, 4, 3, 2 };
+        // Aplica os pesos oficiais aos primeiros oito algarismos e compara o controlo calculado.
         int soma = 0;
         for (int i = 0; i < pesos.Length; i++)
         {
@@ -106,6 +108,7 @@ public static partial class Validadores
     public static bool HorasNaoNegativas(double valor, string nomeCampo, out string erro)
     {
         erro = string.Empty;
+        // Rejeita valores negativos e também quantidades fora do limite aceite pela aplicação.
         if (valor < 0d)
         {
             erro = $"O campo '{nomeCampo}' nao pode ser negativo.";

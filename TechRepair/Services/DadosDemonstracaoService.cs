@@ -20,6 +20,7 @@ public sealed class DadosDemonstracaoService
     /// </summary>
     public bool DadosJaExistem()
     {
+        // O primeiro cliente funciona como marcador para evitar voltar a inserir o conjunto de exemplo.
         Cliente? cliente = _contexto.ClienteRepository.ObterPorId(1);
         return cliente is not null && cliente.Nome == "Ana Ribeiro";
     }
@@ -245,6 +246,7 @@ public sealed class DadosDemonstracaoService
         }
         catch (Exception ex)
         {
+            // Devolve a falha ao chamador sem ocultar a mensagem da exceção original.
             return ResultadoOperacao.Falha($"Nao foi possivel inserir os dados de demonstracao: {ex.Message}");
         }
     }

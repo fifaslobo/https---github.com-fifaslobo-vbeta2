@@ -6,6 +6,7 @@ namespace TechRepair.Controls;
 /// <summary>Barra de pesquisa com campo de texto e botao de pesquisa.</summary>
 public sealed class BarraPesquisa : Panel
 {
+    // Configura os controlos de pesquisa e encaminha as duas formas de submissão para o mesmo evento.
     public BarraPesquisa()
     {
         Dock = DockStyle.Left;
@@ -41,6 +42,7 @@ public sealed class BarraPesquisa : Panel
 
     private void AoPesquisar()
     {
+        // A pesquisa é delegada ao formulário que consome o evento.
         Pesquisado?.Invoke(this, EventArgs.Empty);
     }
 }

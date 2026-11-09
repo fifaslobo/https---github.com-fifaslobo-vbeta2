@@ -8,6 +8,7 @@ public class Tecnico
     public string? Telefone { get; set; }
     public string? Email { get; set; }
     public string? Especialidade { get; set; }
+    /// <summary>Controla novas atribuições; a desativação não apaga o histórico existente.</summary>
     public bool Ativo { get; set; } = true;
 
     /// <summary>Total de reparacoes atribuidas (resultado de JOIN nas consultas).</summary>

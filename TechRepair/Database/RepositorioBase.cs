@@ -19,6 +19,7 @@ public abstract class RepositorioBase
     /// <summary>Executa um comando que nao devolve linhas.</summary>
     protected int Executar(string sql, params (string Nome, object? Valor)[] parametros)
     {
+        // Mantém a ligação e o comando limitados à operação que os utiliza.
         using SqliteConnection ligacao = Contexto.OpenConnection();
         using SqliteCommand comando = CriarComando(ligacao, null, sql, parametros);
         return comando.ExecuteNonQuery();
@@ -67,6 +68,7 @@ public abstract class RepositorioBase
         using SqliteTransaction transacao = ligacao.BeginTransaction();
         try
         {
+            // Só confirma o conjunto de alterações quando a ação termina sem erros.
             acao(ligacao, transacao);
             transacao.Commit();
         }
@@ -81,6 +83,7 @@ public abstract class RepositorioBase
     protected static SqliteCommand CriarComando(SqliteConnection ligacao, SqliteTransaction? transacao,
         string sql, params (string Nome, object? Valor)[] parametros)
     {
+        // Associa a transação, se existir, e envia os valores como parâmetros SQL.
         SqliteCommand comando = ligacao.CreateCommand();
         comando.CommandText = sql;
         if (transacao is not null)
@@ -98,6 +101,7 @@ public abstract class RepositorioBase
     /// <summary>Converte um REAL da base de dados em decimal sem erros de arredondamento.</summary>
     protected static decimal ParaDecimal(object? valor)
     {
+        // Converte os tipos devolvidos pelo SQLite e arredonda REAL a duas casas decimais.
         if (valor is null || valor is DBNull) return 0m;
         if (valor is decimal d) return d;
         if (valor is double dd) return Math.Round((decimal)dd, 2, MidpointRounding.AwayFromZero);

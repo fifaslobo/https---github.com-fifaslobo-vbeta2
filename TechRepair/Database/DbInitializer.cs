@@ -32,6 +32,7 @@ public static class DbInitializer
     {
         using SqliteConnection ligacao = contexto.OpenConnection();
 
+        // Aplica o esquema embebido, que cria as tabelas e índices declarados no SQL.
         using (SqliteCommand comando = ligacao.CreateCommand())
         {
             comando.CommandText = CarregarScriptSchema();
@@ -40,6 +41,7 @@ public static class DbInitializer
 
         using (SqliteCommand comando = ligacao.CreateCommand())
         {
+            // Garante o índice composto usado na filtragem por estado e data de entrada.
             comando.CommandText =
                 "CREATE INDEX IF NOT EXISTS IX_Reparacoes_Estado_Data ON Reparacoes (Estado, DataEntrada);";
             comando.ExecuteNonQuery();
@@ -49,6 +51,7 @@ public static class DbInitializer
     /// <summary>Le o script SQL de criacao do esquema a partir dos recursos embebidos.</summary>
     public static string CarregarScriptSchema()
     {
+        // Lê o recurso do assembly para que a inicialização não dependa de um ficheiro externo.
         Assembly assembly = Assembly.GetExecutingAssembly();
         using Stream? stream = assembly.GetManifestResourceStream(RecursoSchema);
         if (stream is null)
@@ -63,6 +66,7 @@ public static class DbInitializer
     /// <summary>Devolve a lista de tabelas existentes na base de dados.</summary>
     public static List<string> ListarTabelas(DatabaseContext contexto)
     {
+        // Consulta o catálogo interno, excluindo as tabelas técnicas reservadas ao SQLite.
         var tabelas = new List<string>();
         using SqliteConnection ligacao = contexto.OpenConnection();
         using SqliteCommand comando = ligacao.CreateCommand();

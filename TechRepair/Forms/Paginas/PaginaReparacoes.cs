@@ -24,6 +24,7 @@ public sealed class PaginaReparacoes : PaginaBase
     private BotaoTema _btnEliminar = null!;
     private List<Reparacao> _reparacoes = new();
 
+    /// <summary>Constrói os filtros, ações, grelha e resumos da lista principal de reparações.</summary>
     public PaginaReparacoes()
     {
         Dock = DockStyle.Fill;
@@ -61,6 +62,7 @@ public sealed class PaginaReparacoes : PaginaBase
             _cmbEstado.Items.Add(texto);
         }
         _cmbEstado.SelectedIndex = 0;
+        // As alterações dos filtros voltam a consultar a lista com os critérios atuais.
         _cmbEstado.SelectedIndexChanged += (_, _) => CarregarDados();
 
         _cmbTecnico.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -71,6 +73,7 @@ public sealed class PaginaReparacoes : PaginaBase
         _cmbCliente.Width = 190;
         _cmbCliente.DisplayMember = nameof(Cliente.Nome);
 
+        // As datas só entram no filtro quando a respetiva caixa está selecionada.
         _dtpDe.ShowCheckBox = true;
         _dtpDe.Checked = false;
         _dtpDe.ValueChanged += (_, _) => CarregarDados();
@@ -184,12 +187,14 @@ public sealed class PaginaReparacoes : PaginaBase
     public override string Titulo => "Gestão de reparações";
     public override string Subtitulo => "Ordens de reparação, estado das reparações e intervenções técnicas";
 
+    /// <summary>Atualiza as opções dos filtros e recarrega a lista de reparações.</summary>
     public override void Recarregar()
     {
         CarregarListasFiltro();
         CarregarDados();
     }
 
+    /// <summary>Cria o agrupamento visual de um filtro com rótulo e controlo.</summary>
     private static Control CaixaFiltro(string rotulo, Control controlo)
     {
         var painel = new FlowLayoutPanel
@@ -212,6 +217,7 @@ public sealed class PaginaReparacoes : PaginaBase
         return painel;
     }
 
+    /// <summary>Cria o agrupamento visual de um filtro de data.</summary>
     private static Control CaixaData(string rotulo, DateTimePicker controlo)
     {
         var painel = new FlowLayoutPanel
@@ -232,6 +238,7 @@ public sealed class PaginaReparacoes : PaginaBase
         return painel;
     }
 
+    /// <summary>Atualiza técnicos e clientes disponíveis, preservando a seleção quando possível.</summary>
     private void CarregarListasFiltro()
     {
         int tecnicoSelecionado = _cmbTecnico.SelectedItem is Tecnico tecnico ? tecnico.IdTecnico : 0;
@@ -256,8 +263,10 @@ public sealed class PaginaReparacoes : PaginaBase
         _cmbCliente.SelectedIndex = indiceCliente >= 0 ? indiceCliente : 0;
     }
 
+    /// <summary>Constrói o filtro atual, consulta as reparações e atualiza grelha, contagem, total e comandos.</summary>
     private void CarregarDados()
     {
+        // Critérios vazios ou opções genéricas são convertidos em nulo para não restringir a consulta.
         var filtro = new FiltroReparacao
         {
             Texto = string.IsNullOrWhiteSpace(_pesquisa.TextoPesquisa) ? null : _pesquisa.TextoPesquisa,
@@ -300,6 +309,7 @@ public sealed class PaginaReparacoes : PaginaBase
         AtualizarEstadoBotoes();
     }
 
+    /// <summary>Ativa as ações sobre reparações apenas quando existe uma linha selecionada válida.</summary>
     private void AtualizarEstadoBotoes()
     {
         bool temSelecao = ReparacaoSelecionada() is not null;
@@ -309,6 +319,7 @@ public sealed class PaginaReparacoes : PaginaBase
         _btnEliminar.Enabled = temSelecao;
     }
 
+    /// <summary>Obtém a reparação associada à linha selecionada, validando o índice da lista filtrada.</summary>
     private Reparacao? ReparacaoSelecionada()
     {
         if (_grelha.SelectedRows.Count == 0) return null;
@@ -317,6 +328,7 @@ public sealed class PaginaReparacoes : PaginaBase
         return _reparacoes[indice];
     }
 
+    /// <summary>Abre a criação de uma ordem e atualiza filtros e resultados após a gravação.</summary>
     private void NovaReparacao()
     {
         using var formulario = new FormularioReparacao(Contexto, null);
@@ -327,6 +339,7 @@ public sealed class PaginaReparacoes : PaginaBase
         }
     }
 
+    /// <summary>Exige uma reparação selecionada antes de abrir o formulário de edição.</summary>
     private void EditarReparacao()
     {
         Reparacao? reparacao = ReparacaoSelecionada();
@@ -343,6 +356,7 @@ public sealed class PaginaReparacoes : PaginaBase
         }
     }
 
+    /// <summary>Abre o detalhe da reparação selecionada e volta a atualizar a lista ao fechar.</summary>
     private void VerDetalhe()
     {
         Reparacao? reparacao = ReparacaoSelecionada();
@@ -357,6 +371,7 @@ public sealed class PaginaReparacoes : PaginaBase
         CarregarDados();
     }
 
+    /// <summary>Aplica o estado escolhido no diálogo e comunica o resultado da operação.</summary>
     private void AlterarEstado()
     {
         Reparacao? reparacao = ReparacaoSelecionada();
@@ -367,6 +382,7 @@ public sealed class PaginaReparacoes : PaginaBase
         }
 
         using var dialogo = new AlterarEstadoForm(reparacao);
+        // Só persiste a alteração quando o diálogo foi confirmado e devolveu um estado.
         if (dialogo.ShowDialog(this) != DialogResult.OK || dialogo.EstadoSelecionado is null) return;
 
         ResultadoOperacao resultado = Contexto.Reparacoes.AlterarEstado(reparacao.IdReparacao, dialogo.EstadoSelecionado.Value);
@@ -381,6 +397,7 @@ public sealed class PaginaReparacoes : PaginaBase
         }
     }
 
+    /// <summary>Confirma a eliminação da ordem e das intervenções associadas antes de atualizar a lista.</summary>
     private void EliminarReparacao()
     {
         Reparacao? reparacao = ReparacaoSelecionada();
@@ -390,6 +407,7 @@ public sealed class PaginaReparacoes : PaginaBase
             return;
         }
 
+        // A confirmação explicita que as intervenções associadas também serão removidas.
         if (!Ui.Confirmar(
                 $"Tem a certeza de que pretende eliminar a reparação {reparacao.Numero}?\n\n" +
                 $"Cliente: {reparacao.NomeCliente}  ·  {reparacao.EquipamentoDescricao}\n" +
@@ -411,8 +429,10 @@ public sealed class PaginaReparacoes : PaginaBase
         }
     }
 
+    /// <summary>Exporta os resultados filtrados para o caminho escolhido e comunica falhas de escrita.</summary>
     private void ExportarCsv()
     {
+        // Não abre o seletor de ficheiro quando os filtros não produziram resultados.
         if (_reparacoes.Count == 0)
         {
             Ui.Aviso("Não existem reparações para exportar com os filtros aplicados.", "Exportar CSV");

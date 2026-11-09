@@ -67,6 +67,7 @@ public static class Tema
     /// <summary>Cor associada ao estado de uma reparacao.</summary>
     public static Color CorDoEstado(string estado)
     {
+        // Normaliza o texto antes de associar cada estado à sua cor semântica.
         return EstadoReparacaoHelper.Normalizar(estado) switch
         {
             "a aguardar diagnostico" => Ambar,
@@ -81,6 +82,7 @@ public static class Tema
     /// <summary>Cor de fundo suave associada ao estado de uma reparacao.</summary>
     public static Color CorDeFundoDoEstado(string estado)
     {
+        // Usa a mesma normalização para manter alinhadas as cores de texto e de fundo.
         return EstadoReparacaoHelper.Normalizar(estado) switch
         {
             "a aguardar diagnostico" => AmbarClaro,
@@ -96,6 +98,7 @@ public static class Tema
     public static void RetanguloArredondado(Graphics g, Rectangle bounds, int raio, Color cor)
     {
         if (bounds.Width <= 0 || bounds.Height <= 0) return;
+        // Limita o raio às dimensões disponíveis e preenche o caminho com a cor pedida.
         using GraphicsPath caminho = new();
         int d = Math.Min(raio * 2, Math.Min(bounds.Width, bounds.Height));
         caminho.AddArc(bounds.X, bounds.Y, d, d, 180, 90);

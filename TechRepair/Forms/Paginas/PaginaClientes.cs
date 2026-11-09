@@ -14,6 +14,7 @@ public sealed class PaginaClientes : PaginaBase
     private readonly Label _rotuloContagem = new();
     private List<Cliente> _clientes = new();
 
+    /// <summary>Constrói a pesquisa, a grelha de clientes e os comandos de gestão disponíveis.</summary>
     public PaginaClientes()
     {
         Dock = DockStyle.Fill;
@@ -65,6 +66,7 @@ public sealed class PaginaClientes : PaginaBase
         ConstrutorUi.Coluna(_grelha, "reparacoes", "Repar.", 55, DataGridViewContentAlignment.MiddleCenter);
         ConstrutorUi.Coluna(_grelha, "dataregisto", "Data de registo", 90, DataGridViewContentAlignment.MiddleCenter);
         _grelha.Dock = DockStyle.Fill;
+        // Eventos da grelha e da pesquisa encaminham para edição ou atualizam os resultados apresentados.
         _grelha.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) EditarCliente(); };
         _grelha.SelectionChanged += (_, _) => AtualizarEstadoBotoes();
         cartao.Controls.Add(_grelha);
@@ -88,8 +90,10 @@ public sealed class PaginaClientes : PaginaBase
     public override string Titulo => "Gestão de clientes";
     public override string Subtitulo => "Registar, consultar e editar os clientes da empresa";
 
+    /// <summary>Volta a consultar a lista quando a página é apresentada.</summary>
     public override void Recarregar() => CarregarDados();
 
+    /// <summary>Pesquisa clientes, repõe as linhas da grelha e atualiza a contagem apresentada.</summary>
     private void CarregarDados()
     {
         _clientes = Contexto.Clientes.Listar(string.IsNullOrWhiteSpace(_pesquisa.TextoPesquisa) ? null : _pesquisa.TextoPesquisa);
@@ -115,6 +119,7 @@ public sealed class PaginaClientes : PaginaBase
         AtualizarEstadoBotoes();
     }
 
+    /// <summary>Obtém o cliente associado à linha selecionada, verificando se o índice continua válido.</summary>
     private Cliente? ClienteSelecionado()
     {
         if (_grelha.SelectedRows.Count == 0) return null;
@@ -123,11 +128,13 @@ public sealed class PaginaClientes : PaginaBase
         return _clientes[indice];
     }
 
+    /// <summary>Ponto reservado para ativar ou desativar comandos de acordo com a seleção atual.</summary>
     private void AtualizarEstadoBotoes()
     {
         // Mantido para permitir ativar/desativar botoes conforme a selecao.
     }
 
+    /// <summary>Abre o formulário de criação e atualiza a lista quando um novo cliente é guardado.</summary>
     private void NovoCliente()
     {
         using var formulario = new FormularioCliente(Contexto, null);
@@ -137,9 +144,11 @@ public sealed class PaginaClientes : PaginaBase
         }
     }
 
+    /// <summary>Exige uma seleção antes de abrir o formulário de edição do cliente.</summary>
     private void EditarCliente()
     {
         Cliente? cliente = ClienteSelecionado();
+        // Sem uma linha válida não existe registo que possa ser editado.
         if (cliente is null)
         {
             Ui.Aviso("Selecione um cliente na lista para o poder editar.", "Clientes");
@@ -153,6 +162,7 @@ public sealed class PaginaClientes : PaginaBase
         }
     }
 
+    /// <summary>Abre a ficha de consulta do cliente selecionado.</summary>
     private void VerFicha()
     {
         Cliente? cliente = ClienteSelecionado();
@@ -166,6 +176,7 @@ public sealed class PaginaClientes : PaginaBase
         ficha.ShowDialog(this);
     }
 
+    /// <summary>Confirma a intenção, delega a eliminação e comunica o resultado ao utilizador.</summary>
     private void EliminarCliente()
     {
         Cliente? cliente = ClienteSelecionado();
@@ -175,6 +186,7 @@ public sealed class PaginaClientes : PaginaBase
             return;
         }
 
+        // A confirmação evita uma eliminação acidental; o serviço verifica também as associações existentes.
         if (!Ui.Confirmar(
                 $"Tem a certeza de que pretende eliminar o cliente '{cliente.Nome}'?\n\n" +
                 "A eliminação só é possível se não existirem equipamentos ou reparações associados.",

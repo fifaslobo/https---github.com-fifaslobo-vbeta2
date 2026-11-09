@@ -14,6 +14,7 @@ public sealed class BotaoTema : Button
 
     public BotaoTema()
     {
+        // Substitui o desenho nativo para aplicar os estados e as cores consistentes da aplicação.
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         FlatStyle = FlatStyle.Flat;
@@ -67,6 +68,7 @@ public sealed class BotaoTema : Button
     public int Raio { get; set; } = 6;
 
     // ---- Presets de estilo ----
+    // Cada fábrica configura uma variante visual sem alterar a lógica de interação do botão.
 
     /// <summary>Botao principal (fundo azul, texto branco).</summary>
     public static BotaoTema Primario(string texto, IconeTipo? icone = null)
@@ -167,6 +169,7 @@ public sealed class BotaoTema : Button
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        // Escolhe o fundo conforme a disponibilidade e o estado do rato antes de desenhar a moldura.
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
@@ -199,6 +202,7 @@ public sealed class BotaoTema : Button
 
         Color corTexto = Enabled ? CorTexto : CorTextoDesativado;
 
+        // Calcula o espaço conjunto de ícone e texto para respeitar o alinhamento configurado.
         int larguraIcone = Icone.HasValue ? TamanhoIcone : 0;
         int espaco = Icone.HasValue ? EspacamentoIcone : 0;
         const TextFormatFlags opcoesTexto = TextFormatFlags.NoPrefix |

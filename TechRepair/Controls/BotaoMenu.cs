@@ -11,6 +11,7 @@ public sealed class BotaoMenu : Control
 
     public BotaoMenu()
     {
+        // Activa desenho próprio e desenho duplo para manter o item fluido durante a navegação.
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         BackColor = Tema.AzulEscuro;
@@ -49,6 +50,7 @@ public sealed class BotaoMenu : Control
 
     protected override void OnMouseEnter(EventArgs e)
     {
+        // Atualiza o estado visual antes de propagar o evento habitual do controlo.
         _sobre = true;
         Invalidate();
         base.OnMouseEnter(e);
@@ -56,6 +58,7 @@ public sealed class BotaoMenu : Control
 
     protected override void OnMouseLeave(EventArgs e)
     {
+        // Remove o realce quando o cursor abandona a área do item.
         _sobre = false;
         Invalidate();
         base.OnMouseLeave(e);
@@ -63,6 +66,7 @@ public sealed class BotaoMenu : Control
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        // Determina cores e desenha fundo, seleção/hover, ícone e texto numa única superfície.
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;

@@ -3,6 +3,7 @@ namespace TechRepair.Models;
 /// <summary>Indicadores apresentados no painel inicial, calculados a partir da base de dados.</summary>
 public class IndicadoresPainel
 {
+    // Contagens operacionais e valores agregados apresentados no painel inicial.
     public int TotalClientes { get; set; }
     public int TotalEquipamentos { get; set; }
     public int TecnicosAtivos { get; set; }

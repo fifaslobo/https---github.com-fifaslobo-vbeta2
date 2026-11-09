@@ -8,6 +8,7 @@ public sealed class Cartao : Panel
 {
     public Cartao()
     {
+        // Activa desenho duplo e define a aparência e o espaço interno predefinidos.
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         BackColor = Tema.Branco;
@@ -23,6 +24,7 @@ public sealed class Cartao : Panel
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        // Pinta primeiro o fundo e, se pedido, a moldura arredondada antes dos controlos filhos.
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
 

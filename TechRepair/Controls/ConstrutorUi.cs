@@ -109,6 +109,7 @@ public static class ConstrutorUi
     /// <summary>Cria uma grelha de dados com o aspeto da aplicacao.</summary>
     public static DataGridView Grelha()
     {
+        // Define primeiro as regras de interação e dimensão comuns a todas as grelhas.
         var grelha = new DataGridView
         {
             BackgroundColor = Color.White,
@@ -131,6 +132,7 @@ public static class ConstrutorUi
             StandardTab = true
         };
 
+        // Mantém cabeçalhos, linhas e linhas alternadas visualmente coerentes.
         grelha.ColumnHeadersDefaultCellStyle.BackColor = Tema.AzulEscuro;
         grelha.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
         grelha.ColumnHeadersDefaultCellStyle.Font = Tema.Fonte(9f, true);
@@ -174,6 +176,7 @@ public static class ConstrutorUi
 
         if (!string.IsNullOrEmpty(formato))
         {
+            // Só substitui o formato predefinido quando o chamador o especifica.
             coluna.DefaultCellStyle.Format = formato;
         }
 

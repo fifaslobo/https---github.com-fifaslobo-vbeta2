@@ -3,13 +3,16 @@ namespace TechRepair.Models;
 /// <summary>Ordem de reparacao de um equipamento.</summary>
 public class Reparacao
 {
+    // Dados persistidos da ordem, incluindo equipamento, técnico e estado do fluxo.
     public int IdReparacao { get; set; }
     public int IdEquipamento { get; set; }
     public int? IdTecnico { get; set; }
     public DateTime DataEntrada { get; set; }
+    /// <summary>Data preenchida quando o estado da reparação é final.</summary>
     public DateTime? DataConclusao { get; set; }
     public string DescricaoAvaria { get; set; } = string.Empty;
     public string? Diagnostico { get; set; }
+    /// <summary>Estado cujo texto oficial é convertido pelo EstadoReparacaoHelper.</summary>
     public EstadoReparacao Estado { get; set; } = EstadoReparacao.AguardarDiagnostico;
     public string? Observacoes { get; set; }
 

@@ -22,6 +22,7 @@ public static class Ui
     /// <summary>Mostra uma mensagem de erro com detalhe tecnico opcional.</summary>
     public static void Erro(string mensagem, Exception excecao, string? titulo = null)
     {
+        // Acrescenta o código do motor quando o erro tem origem numa operação SQLite.
         string detalhe = $"Erro: {excecao.Message}";
         if (excecao is SqliteException sqlite)
         {
@@ -61,6 +62,7 @@ public static class Ui
     {
         try
         {
+            // Tenta apresentar o contexto completo sem deixar escapar uma segunda exceção.
             MostrarExcecao(excecao, "a operacao em curso");
         }
         catch
