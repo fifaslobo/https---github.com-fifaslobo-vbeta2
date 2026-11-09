@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCopyrightAttribute("TechRepair 2026")]
 [assembly: System.Reflection.AssemblyDescriptionAttribute("Sistema de Gestao de Reparacoes de Equipamentos Informaticos")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+09690b934f4866055da8f4ea5fc6983cbd82c94b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5e6d97b54316673b6dc7c47179309acefc0e33ed")]
 [assembly: System.Reflection.AssemblyProductAttribute("TechRepair")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TechRepair")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

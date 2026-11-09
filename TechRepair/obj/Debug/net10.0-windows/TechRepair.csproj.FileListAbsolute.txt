@@ -328,3 +328,7 @@ C:\Users\local_34241\Temp\TechRepair-validation\bin\TechRepair.deps.json
 C:\Users\local_34241\Temp\TechRepair-validation\bin\TechRepair.runtimeconfig.json
 C:\Users\local_34241\Temp\TechRepair-validation\bin\TechRepair.dll
 C:\Users\local_34241\Temp\TechRepair-validation\bin\TechRepair.pdb
+C:\Users\local_34241\Temp\TechRepairValidation\TechRepair.deps.json
+C:\Users\local_34241\Temp\TechRepairValidation\TechRepair.runtimeconfig.json
+C:\Users\local_34241\Temp\TechRepairValidation\TechRepair.dll
+C:\Users\local_34241\Temp\TechRepairValidation\TechRepair.pdb
