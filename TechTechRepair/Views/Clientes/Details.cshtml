@@ -1,0 +1,98 @@
+@model TechTechRepair.Models.Cliente
+
+@{
+    ViewData["Title"] = $"Ficha - {Model.Nome}";
+    ViewData["Subtitle"] = "Informações detalhadas do cliente";
+    ViewData["ActivePage"] = "Clientes";
+}
+
+<section class="hero">
+    <div class="hero-text">
+        <span class="eyebrow">Ficha do cliente</span>
+        <h1 class="hero-title">@Model.Nome</h1>
+        <p class="hero-sub">Dados pessoais e equipamentos associados</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn--primary" asp-action="Edit" asp-route-id="@Model.Id"><span>Editar dados</span></a>
+        <a class="btn btn--ghost" asp-action="Index"><span>Voltar à lista</span></a>
+    </div>
+</section>
+
+<div class="grid">
+    <section class="col-6 card">
+        <div class="card-head">
+            <div class="card-title-wrap">
+                <span class="eyebrow">Dados do cliente</span>
+                <h2 class="card-title">Informações</h2>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <td style="width: 140px"><strong>Nome:</strong></td>
+                        <td>@Model.Nome</td>
+                    </tr>
+                    <tr>
+                        <td><strong>NIF:</strong></td>
+                        <td>@Model.Nif ?? "–"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Telefone:</strong></td>
+                        <td>@Model.Telefone ?? "–"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Email:</strong></td>
+                        <td>@Model.Email ?? "–"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Morada:</strong></td>
+                        <td>@Model.Morada ?? "–"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data de registo:</strong></td>
+                        <td>@Model.DataRegisto.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="col-6 card">
+        <div class="card-head">
+            <div class="card-title-wrap">
+                <span class="eyebrow">Equipamentos</span>
+                <h2 class="card-title">@Model.Equipamentos.Count associado(s)</h2>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (Model.Equipamentos.Any())
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Marca</th>
+                            <th>Modelo</th>
+                            <th>Nº de série</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var equipamento in Model.Equipamentos.OrderBy(e => e.Marca))
+                    {
+                        <tr>
+                            <td class="cell-name">@equipamento.TipoEquipamento</td>
+                            <td class="cell-name">@equipamento.Marca</td>
+                            <td class="cell-name">@equipamento.Modelo ?? "–"</td>
+                            <td class="cell-date">@equipamento.NumeroSerie ?? "–"</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info">Este cliente não tem equipamentos associados.</div>
+            }
+        </div>
+    </section>
+</div>

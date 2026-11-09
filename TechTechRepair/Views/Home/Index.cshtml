@@ -1,0 +1,170 @@
+﻿@using TechTechRepair.Models
+@using Microsoft.EntityFrameworkCore
+@inject TechTechRepair.Data.ApplicationDbContext Db
+
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActivePage"] = "Home";
+
+    var totalClientes = Db.Clientes.Count();
+    var totalEquipamentos = Db.Equipamentos.Count();
+    var totalTecnicos = Db.Tecnicos.Count(t => t.Ativo);
+    var totalReparacoes = Db.Reparacoes.Count();
+    var reparacoesCurso = Db.Reparacoes.Count(r =>
+        r.Estado == EstadoReparacao.AguardarDiagnostico ||
+        r.Estado == EstadoReparacao.EmReparacao ||
+        r.Estado == EstadoReparacao.AguardarPecas);
+    var valorTotal = Db.Reparacoes.Sum(r => r.CustoTotal);
+}
+
+<section class="hero">
+    <div class="hero-text">
+        <span class="eyebrow" id="heroDate">TechTechRepair · Dashboard</span>
+        <h1 class="hero-title">Bem-vindo, <span class="accent">Equipe</span></h1>
+        <p class="hero-sub">Visão geral do negócio: @totalClientes clientes, @totalEquipamentos equipamentos e @totalReparacoes reparações registadas.</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn--primary" asp-controller="Reparacoes" asp-action="Create"><span>Nova reparação</span></a>
+        <a class="btn btn--ghost" asp-controller="Clientes" asp-action="Create"><span>Novo cliente</span></a>
+    </div>
+</section>
+
+<section class="kpi-grid" aria-label="Métricas principais">
+    <article class="kpi-card c-primary">
+        <div class="kpi-top">
+            <div class="kpi-identity">
+                <div class="kpi-icon primary">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/></svg>
+                </div>
+                <div class="kpi-label">Clientes</div>
+            </div>
+        </div>
+        <div class="kpi-value">@totalClientes</div>
+    </article>
+    <article class="kpi-card c-info">
+        <div class="kpi-top">
+            <div class="kpi-identity">
+                <div class="kpi-icon info">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                </div>
+                <div class="kpi-label">Equipamentos</div>
+            </div>
+        </div>
+        <div class="kpi-value">@totalEquipamentos</div>
+    </article>
+    <article class="kpi-card c-success">
+        <div class="kpi-top">
+            <div class="kpi-identity">
+                <div class="kpi-icon success">
+                    <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L7 18l3-9 3 9z"/></svg>
+                </div>
+                <div class="kpi-label">Técnicos ativos</div>
+            </div>
+        </div>
+        <div class="kpi-value">@totalTecnicos</div>
+    </article>
+    <article class="kpi-card c-warning">
+        <div class="kpi-top">
+            <div class="kpi-identity">
+                <div class="kpi-icon warning">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <div class="kpi-label">Reparações em curso</div>
+            </div>
+        </div>
+        <div class="kpi-value">@reparacoesCurso</div>
+    </article>
+    <article class="kpi-card c-success">
+        <div class="kpi-top">
+            <div class="kpi-identity">
+                <div class="kpi-icon success">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2h1c1.1 0 2-.9 2-2v-1.02c7.96-1.64 14-7.5 14-14.98 0-.82-.15-1.63-.41-2.41.04-.43.06-.86.06-1.29 0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.71 3.22 8.64 7.5 9.81v-2.66c0-.82-.65-1.49-1.5-1.49-0.82 0-1.5-.67-1.5-1.49V6.06c3.45-.58 6.48-2.52 7.5-4.79h1.21c1.02 2.27 1.97 4.71 2.5 7.29h1.02c0 1.77 1.33 3.22 3 3.22s3-1.45 3-3.22V12c0 5.52-4.48 10-10 10z"/></svg>
+                </div>
+                <div class="kpi-label">Valor total (€)</div>
+            </div>
+        </div>
+        <div class="kpi-value">@valorTotal.ToString("0.00")</div>
+    </article>
+</section>
+
+<div class="grid">
+    <section class="col-6 card">
+        <div class="card-head">
+            <div class="card-title-wrap">
+                <span class="eyebrow">Reparações recentes</span>
+                <h2 class="card-title">Últimas ordens</h2>
+            </div>
+            <a class="card-action" asp-action="Index" asp-controller="Reparacoes">Ver todas <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 40px">#</th>
+                    <th>Cliente</th>
+                    <th>Estado</th>
+                    <th style="text-align: right">Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Db.Reparacoes.Include(x => x.Equipamento).ThenInclude(x => x.Cliente).OrderByDescending(x => x.DataEntrada).Take(5))
+            {
+                <tr>
+                    <td class="cell-id">@r.Id</td>
+                    <td class="cell-name">@r.Equipamento.Cliente.Nome</td>
+                    <td><span class="tag @EstadoTagClass(r.Estado)">@EstadoNome(r.Estado)</span></td>
+                    <td class="cell-price" style="text-align: right">@r.CustoTotal.ToString("0.00") €</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+    <section class="col-6 card">
+        <div class="card-head">
+            <div class="card-title-wrap">
+                <span class="eyebrow">Intervenções recentes</span>
+                <h2 class="card-title">Trabalhos realizados</h2>
+            </div>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 120px">Data</th>
+                    <th>Trabalho</th>
+                    <th style="text-align: right">Custo</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var i in Db.Intervencoes.Include(x => x.Reparacao).OrderByDescending(x => x.DataIntervencao).Take(5))
+            {
+                <tr>
+                    <td class="cell-date">@i.DataIntervencao.ToString("dd/MM/yyyy")</td>
+                    <td class="cell-name">@i.DescricaoTrabalho</td>
+                    <td class="cell-price" style="text-align: right">@i.CustoTotal.ToString("0.00") €</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+</div>
+
+@functions {
+    private static string EstadoNome(EstadoReparacao e) => e switch
+    {
+        EstadoReparacao.AguardarDiagnostico => "A aguardar diagnóstico",
+        EstadoReparacao.EmReparacao => "Em reparação",
+        EstadoReparacao.AguardarPecas => "A aguardar peças",
+        EstadoReparacao.Concluida => "Concluída",
+        EstadoReparacao.Entregue => "Entregue ao cliente",
+        _ => e.ToString()
+    };
+
+    private static string EstadoTagClass(EstadoReparacao e) => e switch
+    {
+        EstadoReparacao.AguardarDiagnostico => "t-unavail",
+        EstadoReparacao.EmReparacao => "t-used",
+        EstadoReparacao.AguardarPecas => "t-old",
+        EstadoReparacao.Concluida => "t-new",
+        EstadoReparacao.Entregue => "t-new",
+        _ => "t-unavail"
+    };
+}

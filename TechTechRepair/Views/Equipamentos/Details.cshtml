@@ -1,0 +1,126 @@
+@model TechTechRepair.Models.Equipamento
+
+@{
+    ViewData["Title"] = $"Equipamento #{Model.Id}";
+    ViewData["Subtitle"] = "Histórico de reparações do equipamento";
+    ViewData["ActivePage"] = "Equipamentos";
+}
+
+<section class="hero">
+    <div class="hero-text">
+        <span class="eyebrow">Equipamento #@Model.Id</span>
+        <h1 class="hero-title">@Model.Marca @Model.Modelo</h1>
+        <p class="hero-sub">@Model.Cliente.Nome · @Model.TipoEquipamento</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn--ghost" asp-controller="Clientes" asp-action="Details" asp-route-id="@Model.ClienteId"><span>Voltar ao cliente</span></a>
+        <a class="btn btn--ghost" asp-controller="Reparacoes" asp-action="Index"><span>Voltar às reparações</span></a>
+    </div>
+</section>
+
+<div class="grid">
+    <section class="col-6 card">
+        <div class="card-head">
+            <div class="card-title-wrap">
+                <span class="eyebrow">Dados do equipamento</span>
+                <h2 class="card-title">Informações</h2>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <td style="width: 160px"><strong>Cliente:</strong></td>
+                        <td>@Model.Cliente.Nome</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Marca:</strong></td>
+                        <td>@Model.Marca</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Modelo:</strong></td>
+                        <td>@Model.Modelo ?? "–"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tipo:</strong></td>
+                        <td>@Model.TipoEquipamento</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nº de série:</strong></td>
+                        <td>@Model.NumeroSerie ?? "–"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Descrição:</strong></td>
+                        <td>@Model.Descricao ?? "–"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data de registo:</strong></td>
+                        <td>@Model.DataRegisto.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="col-6 card">
+        <div class="card-head">
+            <div class="card-title-wrap">
+                <span class="eyebrow">Histórico</span>
+                <h2 class="card-title">@Model.Reparacoes.Count reparação(ões)</h2>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (Model.Reparacoes.Any())
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px">#</th>
+                            <th style="width: 120px">Data entrada</th>
+                            <th>Avaria</th>
+                            <th style="width: 120px">Estado</th>
+                            <th style="text-align: right; width: 100px">Valor total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var reparacao in Model.Reparacoes.OrderByDescending(r => r.DataEntrada))
+                    {
+                        <tr>
+                            <td class="cell-id">@reparacao.Id</td>
+                            <td class="cell-date">@reparacao.DataEntrada.ToString("dd/MM/yyyy")</td>
+                            <td class="cell-name">@reparacao.DescricaoAvaria</td>
+                            <td><span class="tag @EstadoTagClass(reparacao.Estado)">@EstadoNome(reparacao.Estado)</span></td>
+                            <td class="cell-price" style="text-align: right">@reparacao.CustoTotal.ToString("0.00") €</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info">Este equipamento não tem reparações registadas.</div>
+            }
+        </div>
+    </section>
+</div>
+
+@functions {
+    private static string EstadoNome(TechTechRepair.Models.EstadoReparacao e) => e switch
+    {
+        TechTechRepair.Models.EstadoReparacao.AguardarDiagnostico => "A aguardar diagnóstico",
+        TechTechRepair.Models.EstadoReparacao.EmReparacao => "Em reparação",
+        TechTechRepair.Models.EstadoReparacao.AguardarPecas => "A aguardar peças",
+        TechTechRepair.Models.EstadoReparacao.Concluida => "Concluída",
+        TechTechRepair.Models.EstadoReparacao.Entregue => "Entregue ao cliente",
+        _ => e.ToString()
+    };
+
+    private static string EstadoTagClass(TechTechRepair.Models.EstadoReparacao e) => e switch
+    {
+        TechTechRepair.Models.EstadoReparacao.AguardarDiagnostico => "t-unavail",
+        TechTechRepair.Models.EstadoReparacao.EmReparacao => "t-used",
+        TechTechRepair.Models.EstadoReparacao.AguardarPecas => "t-old",
+        TechTechRepair.Models.EstadoReparacao.Concluida => "t-new",
+        TechTechRepair.Models.EstadoReparacao.Entregue => "t-new",
+        _ => "t-unavail"
+    };
+}

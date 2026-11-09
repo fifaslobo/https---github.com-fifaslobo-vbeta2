@@ -1,0 +1,101 @@
+@model TechTechRepair.Models.Reparacao
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = $"Alterar estado - Reparação #{Model.Id}";
+    ViewData["Subtitle"] = "Mudar o estado da reparação";
+    ViewData["ActivePage"] = "Reparacoes";
+    var estados = ViewData["Estados"] as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+}
+
+<section class="hero">
+    <div class="hero-text">
+        <span class="eyebrow">Alterar estado</span>
+        <h1 class="hero-title">Reparação #@Model.Id</h1>
+        <p class="hero-sub">Mudar o estado da reparação</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn--ghost" asp-action="Details" asp-route-id="@Model.Id"><span>Cancelar</span></a>
+    </div>
+</section>
+
+<section class="col-6 card">
+    <div class="card-head">
+        <div class="card-title-wrap">
+            <span class="eyebrow">Estado atual</span>
+            <h2 class="card-title">@EstadoNome(Model.Estado)</h2>
+        </div>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td style="width: 140px"><strong>Cliente:</strong></td>
+                    <td>@Model.Equipamento.Cliente.Nome</td>
+                </tr>
+                <tr>
+                    <td><strong>Equipamento:</strong></td>
+                    <td>@Model.Equipamento.Marca @Model.Equipamento.Modelo</td>
+                </tr>
+                <tr>
+                    <td><strong>Estado atual:</strong></td>
+                    <td><span class="tag @EstadoTagClass(Model.Estado)">@EstadoNome(Model.Estado)</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<section class="col-6 card">
+    <div class="card-head">
+        <div class="card-title-wrap">
+            <span class="eyebrow">Novo estado</span>
+            <h2 class="card-title">Alterar</h2>
+        </div>
+    </div>
+    <div class="card-body">
+        <form asp-action="AlterarEstado" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label class="form-label">Novo estado <span class="text-danger">*</span></label>
+                <select class="form-select" asp-for="Estado" asp-items="@estados"></select>
+                <span asp-validation-for="Estado" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Observações da alteração</label>
+                <textarea class="form-control" asp-for="Observacoes" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+                <button type="submit" class="btn btn--primary"><span>Alterar estado</span></button>
+                <a class="btn btn--ghost" asp-action="Details" asp-route-id="@Model.Id"><span>Cancelar</span></a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
+
+@functions {
+    private static string EstadoNome(TechTechRepair.Models.EstadoReparacao e) => e switch
+    {
+        TechTechRepair.Models.EstadoReparacao.AguardarDiagnostico => "A aguardar diagnóstico",
+        TechTechRepair.Models.EstadoReparacao.EmReparacao => "Em reparação",
+        TechTechRepair.Models.EstadoReparacao.AguardarPecas => "A aguardar peças",
+        TechTechRepair.Models.EstadoReparacao.Concluida => "Concluída",
+        TechTechRepair.Models.EstadoReparacao.Entregue => "Entregue ao cliente",
+        _ => e.ToString()
+    };
+
+    private static string EstadoTagClass(TechTechRepair.Models.EstadoReparacao e) => e switch
+    {
+        TechTechRepair.Models.EstadoReparacao.AguardarDiagnostico => "t-unavail",
+        TechTechRepair.Models.EstadoReparacao.EmReparacao => "t-used",
+        TechTechRepair.Models.EstadoReparacao.AguardarPecas => "t-old",
+        TechTechRepair.Models.EstadoReparacao.Concluida => "t-new",
+        TechTechRepair.Models.EstadoReparacao.Entregue => "t-new",
+        _ => "t-unavail"
+    };
+}

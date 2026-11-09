@@ -1,0 +1,146 @@
+@model IEnumerable<TechTechRepair.Models.Reparacao>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Reparações";
+    ViewData["Subtitle"] = "Gestão de ordens de reparação";
+    ViewData["ActivePage"] = "Reparacoes";
+    var estados = ViewData["Estados"] as IEnumerable<SelectListItem> ?? new SelectList(Enumerable.Empty<SelectListItem>());
+    var tecnicos = ViewData["Tecnicos"] as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+    var pesquisa = ViewData["Pesquisa"] as string ?? string.Empty;
+    var estadoSel = ViewData["Estado"] as int?;
+    var dataDe = ViewData["DataDe"] as string ?? string.Empty;
+    var dataAte = ViewData["DataAte"] as string ?? string.Empty;
+}
+
+<section class="hero">
+    <div class="hero-text">
+        <span class="eyebrow">Gestão de reparações</span>
+        <h1 class="hero-title">@ViewData["Title"]</h1>
+        <p class="hero-sub">@ViewData["Subtitle"]</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn--primary" asp-action="Create"><span>Abrir nova ordem de reparação</span></a>
+    </div>
+</section>
+
+<form class="mb-3" asp-action="Index" method="get">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <input type="text" name="pesquisa" class="form-control"
+                   placeholder="Pesquisar por cliente, equipamento ou avaria"
+                   value="@pesquisa" />
+        </div>
+        <div class="col-md-2">
+            <select name="estado" class="form-select">
+                <option value="">Todos os estados</option>
+                @foreach (var estado in estados)
+                {
+                    var selected = estadoSel.HasValue && int.Parse(estado.Value) == estadoSel.Value ? "selected" : "";
+                    <option value="@estado.Value" selected="@selected">@estado.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="tecnicoId" class="form-select">
+                <option value="">Todos os técnicos</option>
+                @foreach (var tecnico in tecnicos)
+                {
+                    <option value="@tecnico.Value" selected="@tecnico.Selected">@tecnico.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="dataDe" class="form-control" value="@dataDe" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="dataAte" class="form-control" value="@dataAte" />
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+            <button class="btn btn--primary w-100" type="submit"><span>Filtrar</span></button>
+        </div>
+        @if (!string.IsNullOrEmpty(pesquisa) ||
+             estadoSel.HasValue ||
+             ViewData["TecnicoId"] != null ||
+             !string.IsNullOrEmpty(dataDe) ||
+             !string.IsNullOrEmpty(dataAte))
+        {
+            <div class="col-12">
+                <a class="btn btn--ghost" asp-action="Index"><span>Limpar filtros</span></a>
+            </div>
+        }
+    </div>
+</form>
+
+<div class="grid">
+    <section class="col-12 card">
+        <div class="card-head">
+            <div class="card-title-wrap">
+                <span class="eyebrow">Lista de reparações</span>
+                <h2 class="card-title">@Model.Count() ordem(ns)</h2>
+            </div>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 40px">#</th>
+                    <th>Cliente</th>
+                    <th>Equipamento</th>
+                    <th>Avaria</th>
+                    <th style="width: 120px">Data entrada</th>
+                    <th>Técnico</th>
+                    <th style="width: 140px">Estado</th>
+                    <th style="text-align: right; width: 100px">Valor total</th>
+                    <th style="text-align: right; width: 120px">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var reparacao in Model)
+            {
+                <tr>
+                    <td class="cell-id">@reparacao.Id</td>
+                    <td class="cell-name">@reparacao.Equipamento.Cliente.Nome</td>
+                    <td class="cell-name"><a asp-controller="Equipamentos" asp-action="Details" asp-route-id="@reparacao.Equipamento.Id">@reparacao.Equipamento.Marca @reparacao.Equipamento.Modelo</a></td>
+                    <td class="cell-name">@reparacao.DescricaoAvaria</td>
+                    <td class="cell-date">@reparacao.DataEntrada.ToString("dd/MM/yyyy")</td>
+                    <td class="cell-name">@(reparacao.Tecnico?.Nome ?? "Não atribuído")</td>
+                    <td><span class="tag @EstadoTagClass(reparacao.Estado)">@EstadoNome(reparacao.Estado)</span></td>
+                    <td class="cell-price" style="text-align: right">@reparacao.CustoTotal.ToString("0.00") €</td>
+                    <td style="text-align: right">
+                        <a class="btn btn--ghost btn-sm" asp-action="Details" asp-route-id="@reparacao.Id"><span>Ver</span></a>
+                        <a class="btn btn--ghost btn-sm" asp-action="Edit" asp-route-id="@reparacao.Id"><span>Editar</span></a>
+                        <a class="btn btn--ghost btn-sm" asp-action="AlterarEstado" asp-route-id="@reparacao.Id"><span>Estado</span></a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nenhuma reparação encontrada.</div>
+}
+
+@functions {
+    private static string EstadoNome(TechTechRepair.Models.EstadoReparacao e) => e switch
+    {
+        TechTechRepair.Models.EstadoReparacao.AguardarDiagnostico => "A aguardar diagnóstico",
+        TechTechRepair.Models.EstadoReparacao.EmReparacao => "Em reparação",
+        TechTechRepair.Models.EstadoReparacao.AguardarPecas => "A aguardar peças",
+        TechTechRepair.Models.EstadoReparacao.Concluida => "Concluída",
+        TechTechRepair.Models.EstadoReparacao.Entregue => "Entregue ao cliente",
+        _ => e.ToString()
+    };
+
+    private static string EstadoTagClass(TechTechRepair.Models.EstadoReparacao e) => e switch
+    {
+        TechTechRepair.Models.EstadoReparacao.AguardarDiagnostico => "t-unavail",
+        TechTechRepair.Models.EstadoReparacao.EmReparacao => "t-used",
+        TechTechRepair.Models.EstadoReparacao.AguardarPecas => "t-old",
+        TechTechRepair.Models.EstadoReparacao.Concluida => "t-new",
+        TechTechRepair.Models.EstadoReparacao.Entregue => "t-new",
+        _ => "t-unavail"
+    };
+}

@@ -1,0 +1,75 @@
+@model TechTechRepair.Models.Cliente
+
+@{
+    ViewData["Title"] = $"Editar - {Model.Nome}";
+    ViewData["Subtitle"] = "Alterar os dados do cliente";
+    ViewData["ActivePage"] = "Clientes";
+}
+
+<section class="hero">
+    <div class="hero-text">
+        <span class="eyebrow">Editar cliente</span>
+        <h1 class="hero-title">@Model.Nome</h1>
+        <p class="hero-sub">Alterar os dados do cliente</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn--ghost" asp-action="Details" asp-route-id="@Model.Id"><span>Cancelar</span></a>
+    </div>
+</section>
+
+<section class="col-6 card">
+    <div class="card-head">
+        <div class="card-title-wrap">
+            <span class="eyebrow">Formulário</span>
+            <h2 class="card-title">Editar dados</h2>
+        </div>
+    </div>
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label class="form-label">Nome <span class="text-danger">*</span></label>
+                <input class="form-control" asp-for="Nome" />
+                <span asp-validation-for="Nome" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">NIF</label>
+                    <input class="form-control" asp-for="Nif" />
+                    <span asp-validation-for="Nif" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Telefone</label>
+                    <input class="form-control" asp-for="Telefone" />
+                    <span asp-validation-for="Telefone" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email</label>
+                    <input class="form-control" asp-for="Email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Morada</label>
+                    <input class="form-control" asp-for="Morada" />
+                    <span asp-validation-for="Morada" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Data de registo</label>
+                <input class="form-control" asp-for="DataRegisto" type="date" />
+                <span asp-validation-for="DataRegisto" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <button type="submit" class="btn btn--primary"><span>Guardar alterações</span></button>
+                <a class="btn btn--ghost" asp-action="Details" asp-route-id="@Model.Id"><span>Cancelar</span></a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

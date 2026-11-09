@@ -1,0 +1,72 @@
+using TechRepair.Controls;
+using TechRepair.Helpers;
+using TechRepair.Services;
+
+namespace TechRepair.Forms.Paginas;
+
+/// <summary>Base comum a todas as paginas da aplicacao.</summary>
+public abstract class PaginaBase : UserControl
+{
+    /// <summary>Contexto da aplicacao (base de dados, repositorios e servicos).</summary>
+    public ContextoAplicacao Contexto { get; internal set; } = null!;
+
+    /// <summary>Titulo apresentado na barra superior.</summary>
+    public abstract string Titulo { get; }
+
+    /// <summary>Subtitulo apresentado na barra superior.</summary>
+    public abstract string Subtitulo { get; }
+
+    /// <summary>Metodo chamado sempre que a pagina passa a ser visivel.</summary>
+    public virtual void Recarregar()
+    {
+    }
+
+    /// <summary>
+    /// Cria a barra de ferramentas de uma pagina: barra de pesquisa a esquerda
+    /// e botoes de acao alinhados a direita.
+    /// </summary>
+    protected static TableLayoutPanel CriarBarraFerramentas(BarraPesquisa? pesquisa, params Control[] botoes)
+    {
+        var tabela = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            BackColor = Tema.Fundo,
+            Margin = new Padding(0)
+        };
+        tabela.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        tabela.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        tabela.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+
+        if (pesquisa is not null)
+        {
+            pesquisa.Dock = DockStyle.Fill;
+            pesquisa.Margin = new Padding(0, 0, 16, 0);
+            pesquisa.Size = new Size(340, 36);
+            tabela.Controls.Add(pesquisa, 0, 0);
+        }
+
+        var painelDireita = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false,
+            BackColor = Tema.Fundo,
+            Margin = new Padding(0),
+            Padding = new Padding(0)
+        };
+
+        foreach (Control botao in botoes)
+        {
+            botao.Margin = new Padding(8, 0, 0, 0);
+            painelDireita.Controls.Add(botao);
+        }
+
+        tabela.Controls.Add(painelDireita, 1, 0);
+        return tabela;
+    }
+
+    /// <summary>Mostra uma mensagem de erro associada a pagina.</summary>
+    protected void MostrarErro(string mensagem) => Ui.Erro(mensagem, "TechRepair");
+}

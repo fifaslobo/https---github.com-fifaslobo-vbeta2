@@ -1,0 +1,77 @@
+@model IEnumerable<TechTechRepair.Models.Cliente>
+
+@{
+    ViewData["Title"] = "Clientes";
+    ViewData["Subtitle"] = "Registar, consultar e editar os clientes";
+    ViewData["ActivePage"] = "Clientes";
+}
+
+<section class="hero">
+    <div class="hero-text">
+        <span class="eyebrow">Gestão de clientes</span>
+        <h1 class="hero-title">@ViewData["Title"]</h1>
+        <p class="hero-sub">@ViewData["Subtitle"]</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn--primary" asp-action="Create"><span>Registar novo cliente</span></a>
+    </div>
+</section>
+
+<form class="mb-3" asp-action="Index" method="get">
+    <div class="input-group">
+        <input type="text" name="pesquisa" class="form-control"
+               placeholder="Pesquisar por nome, NIF, telefone, email ou morada"
+               value="@ViewData["Pesquisa"]" />
+        <button class="btn btn--primary" type="submit"><span>Pesquisar</span></button>
+        @if (!string.IsNullOrEmpty(ViewData["Pesquisa"] as string))
+        {
+            <a class="btn btn--ghost" asp-action="Index"><span>Limpar</span></a>
+        }
+    </div>
+</form>
+
+<div class="grid">
+    <section class="col-12 card">
+        <div class="card-head">
+            <div class="card-title-wrap">
+                <span class="eyebrow">Lista de clientes</span>
+                <h2 class="card-title">@Model.Count() cliente(s)</h2>
+            </div>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>NIF</th>
+                    <th>Telefone</th>
+                    <th>Email</th>
+                    <th>Morada</th>
+                    <th style="text-align: center">Equipamentos</th>
+                    <th style="text-align: right">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var cliente in Model)
+            {
+                <tr>
+                    <td class="cell-name">@cliente.Nome</td>
+                    <td class="cell-date">@cliente.Nif ?? "–"</td>
+                    <td class="cell-date">@cliente.Telefone ?? "–"</td>
+                    <td class="cell-name">@cliente.Email ?? "–"</td>
+                    <td class="cell-name">@cliente.Morada ?? "–"</td>
+                    <td style="text-align: center">@cliente.Equipamentos.Count</td>
+                    <td style="text-align: right">
+                        <a class="btn btn--ghost btn-sm" asp-action="Details" asp-route-id="@cliente.Id"><span>Ver ficha</span></a>
+                        <a class="btn btn--ghost btn-sm" asp-action="Edit" asp-route-id="@cliente.Id"><span>Editar</span></a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nenhum cliente encontrado.</div>
+}

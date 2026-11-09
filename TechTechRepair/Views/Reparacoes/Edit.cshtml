@@ -1,0 +1,81 @@
+@model TechTechRepair.Models.Reparacao
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = $"Editar reparação #{Model.Id}";
+    ViewData["Subtitle"] = "Alterar os dados da reparação";
+    ViewData["ActivePage"] = "Reparacoes";
+    var equipamentos = ViewData["Equipamentos"] as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+    var tecnicos = ViewData["Tecnicos"] as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+    var estados = ViewData["Estados"] as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+}
+
+<section class="hero">
+    <div class="hero-text">
+        <span class="eyebrow">Editar reparação</span>
+        <h1 class="hero-title">#@Model.Id</h1>
+        <p class="hero-sub">Alterar os dados da reparação</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn--ghost" asp-action="Details" asp-route-id="@Model.Id"><span>Cancelar</span></a>
+    </div>
+</section>
+
+<section class="col-8 card">
+    <div class="card-head">
+        <div class="card-title-wrap">
+            <span class="eyebrow">Formulário</span>
+            <h2 class="card-title">Editar dados</h2>
+        </div>
+    </div>
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label class="form-label">Equipamento <span class="text-danger">*</span></label>
+                <select class="form-select" asp-for="EquipamentoId" asp-items="@equipamentos"></select>
+                <span asp-validation-for="EquipamentoId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Descrição da avaria <span class="text-danger">*</span></label>
+                <textarea class="form-control" asp-for="DescricaoAvaria" rows="4"></textarea>
+                <span asp-validation-for="DescricaoAvaria" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Data de entrada <span class="text-danger">*</span></label>
+                    <input class="form-control" asp-for="DataEntrada" type="date" />
+                    <span asp-validation-for="DataEntrada" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Técnico responsável</label>
+                    <select class="form-select" asp-for="TecnicoId" asp-items="@tecnicos"></select>
+                    <span asp-validation-for="TecnicoId" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Estado <span class="text-danger">*</span></label>
+                <select class="form-select" asp-for="Estado" asp-items="@estados"></select>
+                <span asp-validation-for="Estado" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Data de conclusão</label>
+                <input class="form-control" asp-for="DataConclusao" type="date" />
+                <span asp-validation-for="DataConclusao" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Observações</label>
+                <textarea class="form-control" asp-for="Observacoes" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+                <button type="submit" class="btn btn--primary"><span>Guardar alterações</span></button>
+                <a class="btn btn--ghost" asp-action="Details" asp-route-id="@Model.Id"><span>Cancelar</span></a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

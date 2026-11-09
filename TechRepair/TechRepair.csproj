@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TechRepair</RootNamespace>
+    <AssemblyName>TechRepair</AssemblyName>
+    <Product>TechRepair</Product>
+    <Company>TechRepair - Assistencia Tecnica</Company>
+    <Description>Sistema de Gestao de Reparacoes de Equipamentos Informaticos</Description>
+    <Version>1.0.0</Version>
+    <Copyright>TechRepair 2026</Copyright>
+    <NeutralLanguage>pt-PT</NeutralLanguage>
+    <!--
+      WFO1000: analizador de serializacao para o designer do Windows Forms.
+      A interface e construida por codigo (sem ficheiros .Designer.cs), pelo que
+      as propriedades personalizadas nao precisam de metadados de serializacao.
+    -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Database\schema.sql" />
+  </ItemGroup>
+
+</Project>
