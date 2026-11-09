@@ -24,11 +24,12 @@ public sealed class PaginaClientes : PaginaBase
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 3,
+            RowCount = 4,
             BackColor = Tema.Fundo
         };
         raiz.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-        raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 62f));
+        raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 44f));
+        raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 44f));
         raiz.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
         raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 30f));
 
@@ -53,7 +54,9 @@ public sealed class PaginaClientes : PaginaBase
         btnAtualizar.Size = new Size(115, 34);
         btnAtualizar.Click += (_, _) => CarregarDados();
 
-        raiz.Controls.Add(CriarBarraFerramentas(_pesquisa, btnNovo, btnEditar, btnFicha, btnEliminar, btnAtualizar), 0, 0);
+        // Separa a pesquisa dos comandos para que todos os botões caibam em janelas estreitas.
+        raiz.Controls.Add(CriarBarraFerramentas(_pesquisa), 0, 0);
+        raiz.Controls.Add(CriarBarraFerramentas(null, btnNovo, btnEditar, btnFicha, btnEliminar, btnAtualizar), 0, 1);
 
         // ---- Grelha ----
         var cartao = new Cartao { Dock = DockStyle.Fill, Padding = new Padding(0) };
@@ -70,7 +73,7 @@ public sealed class PaginaClientes : PaginaBase
         _grelha.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) EditarCliente(); };
         _grelha.SelectionChanged += (_, _) => AtualizarEstadoBotoes();
         cartao.Controls.Add(_grelha);
-        raiz.Controls.Add(cartao, 0, 1);
+        raiz.Controls.Add(cartao, 0, 2);
 
         // ---- Rodape ----
         var rodape = new Panel { Dock = DockStyle.Fill, BackColor = Tema.Fundo };
@@ -80,7 +83,7 @@ public sealed class PaginaClientes : PaginaBase
         _rotuloContagem.Dock = DockStyle.Fill;
         _rotuloContagem.TextAlign = ContentAlignment.MiddleLeft;
         rodape.Controls.Add(_rotuloContagem);
-        raiz.Controls.Add(rodape, 0, 2);
+        raiz.Controls.Add(rodape, 0, 3);
 
         Controls.Add(raiz);
 
