@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TechRepair.Testes")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a6ce5aeb2d91d6ddeb6a83d28602b505eaa058b4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+89f7ecfd87bb57fbaf6670da958d5b595f5af359")]
 [assembly: System.Reflection.AssemblyProductAttribute("TechRepair.Testes")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TechRepair.Testes")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

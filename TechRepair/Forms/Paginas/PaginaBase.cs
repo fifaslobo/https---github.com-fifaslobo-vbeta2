@@ -32,20 +32,24 @@ public abstract class PaginaBase : UserControl
         var tabela = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            ColumnCount = 2,
+            ColumnCount = 3,
             RowCount = 1,
             BackColor = Tema.Fundo,
-            Margin = new Padding(0)
+            Margin = new Padding(0),
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink
         };
         tabela.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         tabela.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        tabela.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         tabela.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
         if (pesquisa is not null)
         {
             pesquisa.Dock = DockStyle.Fill;
-            pesquisa.Margin = new Padding(0, 0, 16, 0);
-            pesquisa.Size = new Size(340, 36);
+            pesquisa.Margin = new Padding(0, 0, 12, 0);
+            pesquisa.AutoSize = true;
+            pesquisa.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             tabela.Controls.Add(pesquisa, 0, 0);
         }
 
@@ -56,7 +60,9 @@ public abstract class PaginaBase : UserControl
             WrapContents = false,
             BackColor = Tema.Fundo,
             Margin = new Padding(0),
-            Padding = new Padding(0)
+            Padding = new Padding(0),
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink
         };
 
         foreach (Control botao in botoes)
@@ -65,7 +71,8 @@ public abstract class PaginaBase : UserControl
             painelDireita.Controls.Add(botao);
         }
 
-        tabela.Controls.Add(painelDireita, 1, 0);
+        tabela.Controls.Add(new Panel { Dock = DockStyle.Fill, BackColor = Tema.Fundo, Margin = new Padding(0) }, 1, 0);
+        tabela.Controls.Add(painelDireita, 2, 0);
         return tabela;
     }
 

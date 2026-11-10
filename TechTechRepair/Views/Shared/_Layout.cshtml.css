@@ -4,7 +4,6 @@ for details on configuring this project to bundle and minify static web assets. 
 /* Mantém o nome da aplicação numa só linha e centraliza-o na barra de navegação. */
 a.navbar-brand {
   white-space: normal;
-
   text-align: center;
   word-break: break-all;
 }
@@ -14,18 +13,326 @@ a {
   color: #0077cc;
 }
 
+/* Estilo moderno para a barra de navegação. */
+.navbar {
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.navbar-brand {
+  color: #ffffff !important;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.nav-link {
+  color: #dfe7f3 !important;
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08);
+}
+
 /* Estiliza os botões principais com texto claro, fundo azul e contorno correspondente. */
 .btn-primary {
   color: #fff;
-  background-color: #1b6ec2;
-  border-color: #1861ac;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border: none;
+  border-radius: 10px;
+  padding: 0.6rem 1.1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+}
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: #0f172a;
+  border: none;
+  border-radius: 10px;
+  padding: 0.6rem 1.1rem;
+}
+
+.btn-danger {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 0.6rem 1.1rem;
 }
 
 /* Aplica o realce azul ao link ativo ou visível dentro dos grupos de navegação em formato de pílula. */
-.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
   color: #fff;
-  background-color: #1b6ec2;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
   border-color: #1861ac;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.2);
+}
+
+body {
+  background: #f3f6fb;
+  color: #1f2937;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+main {
+  padding: 1.5rem 0;
+}
+
+h1, h2, h3, h4 {
+  color: #0f172a;
+}
+
+/* Sidebar / menu lateral. */
+.sidebar {
+  background: #0f172a;
+  color: #fff;
+  min-height: 100vh;
+}
+
+.sidebar .nav-link {
+  color: #dbeafe !important;
+  border-radius: 8px;
+  margin: 0.2rem 0.5rem;
+  padding: 0.7rem 0.9rem;
+}
+
+.sidebar .nav-link.active {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: #fff !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22);
+}
+
+/* Containers e cards. */
+.container,
+.container-fluid {
+  background: transparent;
+}
+
+.card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  background: #ffffff;
+}
+
+.table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.table thead th {
+  background: #0f172a;
+  color: #fff;
+  border: none;
+  font-weight: 600;
+}
+
+.table tbody td {
+  border-color: #e5e7eb;
+  vertical-align: middle;
+}
+
+/* Inputs e formulários. */
+.form-control,
+.form-select,
+textarea,
+input {
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  padding: 0.7rem 0.8rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus,
+textarea:focus,
+input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  outline: none;
+}
+
+.input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+
+.input-group > .form-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.input-group > .form-select,
+.input-group > .btn,
+.input-group > a.btn {
+  flex: 0 0 auto;
+}
+
+.input-group > .form-select {
+  min-width: 160px;
+}
+
+.input-group .btn {
+  white-space: nowrap;
+}
+
+label {
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 0.4rem;
+}
+
+/* Mensagens. */
+.alert-success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  border-radius: 10px;
+}
+
+.alert-danger {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+  border-radius: 10px;
+}
+
+.badge {
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  font-weight: 600;
+}
+
+/* Cabeçalho e dashboard. */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.2rem 0;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.page-subtitle {
+  margin: 0.25rem 0 0;
+  color: #64748b;
+  font-size: 0.96rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.stat-card {
+  background: linear-gradient(135deg, #ffffff, #f8fafc);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.04);
+}
+
+.stat-card .label {
+  display: block;
+  font-size: 0.76rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.4rem;
+}
+
+.stat-card .value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.stat-card .trend {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #16a34a;
+}
+
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0 1.2rem;
+}
+
+.section-title {
+  margin: 0 0 0.85rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.table-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  border-radius: 999px;
+  padding: 0.38rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-badge.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge.danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status-badge.info {
+  background: #dbeafe;
+  color: #1d4ed8;
 }
 
 /* Desenha uma linha fina na parte superior do elemento. */
@@ -49,11 +356,47 @@ button.accept-policy {
   line-height: inherit;
 }
 
-/* Fixa o rodapé junto à base, ocupando toda a largura e mantendo o seu conteúdo numa linha. */
+/* Rodapé mais moderno. */
 .footer {
-  position: absolute;
-  bottom: 0;
+  position: relative;
+  bottom: auto;
   width: 100%;
-  white-space: nowrap;
-  line-height: 60px;
+  white-space: normal;
+  line-height: 1.6;
+  background: #0f172a;
+  color: #cbd5e1;
+  padding: 1rem 0;
+}
+
+/* Responsividade. */
+@media (max-width: 768px) {
+  .navbar-brand {
+    font-size: 1.1rem;
+  }
+
+  .nav-link {
+    padding: 0.6rem 0.8rem;
+  }
+
+  main {
+    padding: 1rem 0;
+  }
+
+  .table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .input-group {
+    flex-wrap: wrap;
+  }
+
+  .input-group > .form-control,
+  .input-group > .form-select,
+  .input-group > .btn,
+  .input-group > a.btn {
+    width: 100%;
+    flex: 1 1 100%;
+  }
 }

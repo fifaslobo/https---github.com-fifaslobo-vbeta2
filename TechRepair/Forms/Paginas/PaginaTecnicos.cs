@@ -305,17 +305,21 @@ public sealed class PaginaTecnicos : PaginaBase
         var tabela = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            ColumnCount = 2,
+            ColumnCount = 3,
             RowCount = 1,
             BackColor = Tema.Fundo,
-            Margin = new Padding(0)
+            Margin = new Padding(0),
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink
         };
         tabela.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         tabela.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        tabela.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         tabela.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
         esquerda.Dock = DockStyle.Fill;
-        esquerda.Margin = new Padding(0, 0, 16, 0);
+        esquerda.Margin = new Padding(0, 0, 12, 0);
+        esquerda.AutoSize = true;
         tabela.Controls.Add(esquerda, 0, 0);
 
         var painelDireita = new FlowLayoutPanel
@@ -324,14 +328,18 @@ public sealed class PaginaTecnicos : PaginaBase
             FlowDirection = FlowDirection.RightToLeft,
             WrapContents = false,
             BackColor = Tema.Fundo,
-            Margin = new Padding(0)
+            Margin = new Padding(0),
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink
         };
         foreach (Control botao in botoes)
         {
             botao.Margin = new Padding(8, 0, 0, 0);
             painelDireita.Controls.Add(botao);
         }
-        tabela.Controls.Add(painelDireita, 1, 0);
+
+        tabela.Controls.Add(new Panel { Dock = DockStyle.Fill, BackColor = Tema.Fundo, Margin = new Padding(0) }, 1, 0);
+        tabela.Controls.Add(painelDireita, 2, 0);
         return tabela;
     }
 }

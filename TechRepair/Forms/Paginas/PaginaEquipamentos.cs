@@ -35,11 +35,6 @@ public sealed class PaginaEquipamentos : PaginaBase
         raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 30f));
 
         // ---- Barra de ferramentas ----
-        _cmbCliente.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cmbCliente.DisplayMember = "Nome";
-        _cmbCliente.Width = 230;
-        _cmbCliente.SelectedIndexChanged += (_, _) => CarregarDados();
-
         BotaoTema btnNovo = BotaoTema.Primario("Novo equipamento", IconeTipo.Adicionar);
         btnNovo.Size = new Size(160, 34);
         btnNovo.Click += (_, _) => NovoEquipamento();
@@ -63,16 +58,28 @@ public sealed class PaginaEquipamentos : PaginaBase
         btnAtualizar.Size = new Size(115, 34);
         btnAtualizar.Click += (_, _) => CarregarDados();
 
-        var painelEsquerda = new FlowLayoutPanel
+        var painelEsquerda = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false,
+            ColumnCount = 2,
+            RowCount = 1,
             BackColor = Tema.Fundo,
             Margin = new Padding(0)
         };
-        painelEsquerda.Controls.Add(_pesquisa);
-        painelEsquerda.Controls.Add(_cmbCliente);
+        painelEsquerda.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        painelEsquerda.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220F));
+        painelEsquerda.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        _pesquisa.Dock = DockStyle.Fill;
+        _pesquisa.Width = 340;
+        _pesquisa.Margin = new Padding(0, 0, 8, 0);
+        _cmbCliente.Width = 210;
+        _cmbCliente.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cmbCliente.DisplayMember = "Nome";
+        _cmbCliente.SelectedIndexChanged += (_, _) => CarregarDados();
+
+        painelEsquerda.Controls.Add(_pesquisa, 0, 0);
+        painelEsquerda.Controls.Add(_cmbCliente, 1, 0);
 
         raiz.Controls.Add(painelEsquerda, 0, 0);
         raiz.Controls.Add(CriarBarraFerramentas(null,
