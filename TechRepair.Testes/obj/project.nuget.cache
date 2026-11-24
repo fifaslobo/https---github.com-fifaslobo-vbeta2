@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "8I5xnJd7h98=",
+  "dgSpecHash": "sOIi54WSpe8=",
   "success": true,
-  "projectFilePath": "E:\\raylib\\gestao\\vbeta2\\TechRepair.Testes\\TechRepair.Testes.csproj",
+  "projectFilePath": "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair.Testes\\TechRepair.Testes.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\3424\\.nuget\\packages\\microsoft.data.sqlite\\10.0.13\\microsoft.data.sqlite.10.0.13.nupkg.sha512",
     "C:\\Users\\3424\\.nuget\\packages\\microsoft.data.sqlite.core\\10.0.13\\microsoft.data.sqlite.core.10.0.13.nupkg.sha512",

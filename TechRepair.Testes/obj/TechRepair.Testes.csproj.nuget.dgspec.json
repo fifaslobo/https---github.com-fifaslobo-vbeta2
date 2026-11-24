@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "E:\\raylib\\gestao\\vbeta2\\TechRepair.Testes\\TechRepair.Testes.csproj": {}
+    "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair.Testes\\TechRepair.Testes.csproj": {}
   },
   "projects": {
-    "E:\\raylib\\gestao\\vbeta2\\TechRepair.Testes\\TechRepair.Testes.csproj": {
+    "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair.Testes\\TechRepair.Testes.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\raylib\\gestao\\vbeta2\\TechRepair.Testes\\TechRepair.Testes.csproj",
+        "projectUniqueName": "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair.Testes\\TechRepair.Testes.csproj",
         "projectName": "TechRepair.Testes",
-        "projectPath": "E:\\raylib\\gestao\\vbeta2\\TechRepair.Testes\\TechRepair.Testes.csproj",
+        "projectPath": "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair.Testes\\TechRepair.Testes.csproj",
         "packagesPath": "C:\\Users\\3424\\.nuget\\packages\\",
-        "outputPath": "E:\\raylib\\gestao\\vbeta2\\TechRepair.Testes\\obj\\",
+        "outputPath": "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair.Testes\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\3424\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -27,8 +27,8 @@
             "framework": "net10.0-windows7.0",
             "targetAlias": "net10.0-windows",
             "projectReferences": {
-              "E:\\raylib\\gestao\\vbeta2\\TechRepair\\TechRepair.csproj": {
-                "projectPath": "E:\\raylib\\gestao\\vbeta2\\TechRepair\\TechRepair.csproj"
+              "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair\\TechRepair.csproj": {
+                "projectPath": "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair\\TechRepair.csproj"
               }
             }
           }
@@ -362,14 +362,14 @@
         }
       }
     },
-    "E:\\raylib\\gestao\\vbeta2\\TechRepair\\TechRepair.csproj": {
+    "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair\\TechRepair.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\raylib\\gestao\\vbeta2\\TechRepair\\TechRepair.csproj",
+        "projectUniqueName": "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair\\TechRepair.csproj",
         "projectName": "TechRepair",
-        "projectPath": "E:\\raylib\\gestao\\vbeta2\\TechRepair\\TechRepair.csproj",
+        "projectPath": "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair\\TechRepair.csproj",
         "packagesPath": "C:\\Users\\3424\\.nuget\\packages\\",
-        "outputPath": "E:\\raylib\\gestao\\vbeta2\\TechRepair\\obj\\",
+        "outputPath": "D:\\apresentacao\\https---github.com-fifaslobo-vbeta2\\TechRepair\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\3424\\AppData\\Roaming\\NuGet\\NuGet.Config"
